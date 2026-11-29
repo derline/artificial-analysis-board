@@ -1561,14 +1561,19 @@
         return (parseFloat(b.intel) || -1) - (parseFloat(a.intel) || -1);
       };
 
+      const isFable52 = name => /^Claude\s+(?:Fable\s+5\.2|5\.2\s+Fable)(?=\s|\(|$)/i.test(name);
       buckets.claude.sort((a, b) => {
         const getVer = (name) => {
           const m = name.toLowerCase();
           const match = m.match(/(?:claude|sonnet|opus|fable|haiku)\s*([\d.]+)/) || m.match(/([\d.]+)\s*(?:sonnet|opus|fable|haiku)/);
           return match ? parseFloat(match[1]) : 0;
         };
-        const verDiff = getVer(b.fullName) - getVer(a.fullName);
+        // 将 Fable 5.2 放在 5.5 版本组首位。
+        const aIsFable52 = isFable52(a.fullName);
+        const bIsFable52 = isFable52(b.fullName);
+        const verDiff = (bIsFable52 ? 5.5 : getVer(b.fullName)) - (aIsFable52 ? 5.5 : getVer(a.fullName));
         if (verDiff !== 0) return verDiff;
+        if (aIsFable52 !== bIsFable52) return aIsFable52 ? -1 : 1;
         return (parseFloat(b.intel) || -1) - (parseFloat(a.intel) || -1);
       });
       buckets.gpt.sort(sortByVerAndIntel(/GPT-?([\d.]+)/i));
