@@ -708,7 +708,7 @@
         </a>
         <div class="update-tag">
           <span style="width:8px; height:8px; background:#64748b; border-radius:50%; display:inline-block;"></span>
-          <span id="update-date-text">更新时间：2026-12-19 10:16:08</span>
+          <span id="update-date-text">更新时间：2026-12-19 17:07:42</span>
         </div>
       </div>
     </header>
@@ -729,9 +729,9 @@
     <div class="table-section" style="border-left: 4px solid #6366f1;">
       <div class="table-title" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
         <span>🤖 编码 Agent 组合能力排行榜 (Coding Agent Leaderboard)</span>
-        <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted); background: #f1f5f9; padding: 0.25rem 0.65rem; border-radius: 6px;">Artificial Analysis Coding Agent Index</span>
+        <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted); background: #f1f5f9; padding: 0.25rem 0.65rem; border-radius: 6px;" id="method-agent">Artificial Analysis Coding Agent Index</span>
       </div>
-      <div class="subtitle">全量同步官方编码 Agent 评测组合（支持按 Harness 筛选及“排除”多选过滤）</div>
+      <div class="subtitle"><span id="agent-components"></span>综合分不是解决率；耗时和预估 API 成本均来自同一 Agent 评测。</div>
       
       <!-- Harness 筛选栏 -->
       <div class="filter-bar-wrapper">
@@ -764,7 +764,7 @@
             <th style="width: 8%; text-align: center;">排名</th>
             <th style="width: 22%;">Agent 框架 (Harness)</th>
             <th style="width: 30%;">搭配底层模型 (LLM)</th>
-            <th style="width: 14%;">Coding Agent Index</th>
+            <th style="width: 14%;">综合分（非解决率）</th>
             <th style="width: 13%;">平均耗时 / 任务</th>
             <th style="width: 13%;">预估单任务成本</th>
           </tr>
@@ -797,7 +797,7 @@
             智力综合指数 (Intelligence)
           </div>
         </div>
-        <div class="subtitle">Intelligence Index v4.1 · 越高越好</div>
+        <div class="subtitle" id="method-intel">Intelligence Index · 越高越好</div>
         <div class="bar-list" id="intel-list"></div>
       </div>
 
@@ -809,7 +809,7 @@
             编程能力指数 (Coding Index)
           </div>
         </div>
-        <div class="subtitle">Terminal-Bench 4.0 · 越高越强</div>
+        <div class="subtitle" id="method-coding">Terminal-Bench · 越高越好</div>
         <div class="bar-list" id="coding-list"></div>
       </div>
 
@@ -821,7 +821,7 @@
             输出速度 (Speed)
           </div>
         </div>
-        <div class="subtitle">Tokens per second · 越高越快</div>
+        <div class="subtitle" id="method-speed">模型输出吞吐（tokens/s）</div>
         <div class="bar-list" id="speed-list"></div>
       </div>
 
@@ -833,7 +833,7 @@
             单任务成本 (Cost / Task)
           </div>
         </div>
-        <div class="subtitle">标准测试任务美元成本 · 越低越省</div>
+        <div class="subtitle" id="method-cost">模型评测预估 API 成本（USD/任务）</div>
         <div class="bar-list" id="cost-list"></div>
       </div>
     </div>
@@ -841,7 +841,7 @@
     <!-- 专属分类列表展示区 (按合并模型单元格组进行交替斑马纹) -->
     <div class="table-section">
       <div class="table-title">厂商家族与 Effort 级别分类汇总一览</div>
-      <div class="subtitle">按模型家族归类展示全部模型及其 Effort (思考深度) 档位的完整评估参数</div>
+      <div class="subtitle">按模型家族和思考档位展示；各列与上方对应榜单口径相同，缺失以「–」显示，不按零分计。</div>
 
       <!-- 🟡 OpenAI -->
       <div class="family-block" id="family-block-gpt">
@@ -854,10 +854,10 @@
             <tr>
               <th style="width: 24%;">模型 / 架构</th>
               <th style="width: 20%;">Effort 级别</th>
-              <th>智商指数 (Intelligence)</th>
+              <th>综合指数</th>
               <th>编程指数 (Coding)</th>
               <th>输出速度 (Tokens/s)</th>
-              <th>预估单任务成本 (USD)</th>
+              <th>综合指数预估 API 成本 (USD)</th>
             </tr>
           </thead>
           <tbody id="gpt-family-body"></tbody>
@@ -875,10 +875,10 @@
             <tr>
               <th style="width: 24%;">模型 / 架构</th>
               <th style="width: 20%;">Effort 级别</th>
-              <th>智商指数 (Intelligence)</th>
+              <th>综合指数</th>
               <th>编程指数 (Coding)</th>
               <th>输出速度 (Tokens/s)</th>
-              <th>预估单任务成本 (USD)</th>
+              <th>综合指数预估 API 成本 (USD)</th>
             </tr>
           </thead>
           <tbody id="claude-family-body"></tbody>
@@ -896,10 +896,10 @@
             <tr>
               <th style="width: 24%;">模型 / 架构</th>
               <th style="width: 20%;">Effort 级别</th>
-              <th>智商指数 (Intelligence)</th>
+              <th>综合指数</th>
               <th>编程指数 (Coding)</th>
               <th>输出速度 (Tokens/s)</th>
-              <th>预估单任务成本 (USD)</th>
+              <th>综合指数预估 API 成本 (USD)</th>
             </tr>
           </thead>
           <tbody id="gemini-family-body"></tbody>
@@ -917,10 +917,10 @@
             <tr>
               <th style="width: 24%;">模型 / 架构</th>
               <th style="width: 20%;">Effort 级别</th>
-              <th>智商指数 (Intelligence)</th>
+              <th>综合指数</th>
               <th>编程指数 (Coding)</th>
               <th>输出速度 (Tokens/s)</th>
-              <th>预估单任务成本 (USD)</th>
+              <th>综合指数预估 API 成本 (USD)</th>
             </tr>
           </thead>
           <tbody id="muse-family-body"></tbody>
@@ -938,10 +938,10 @@
             <tr>
               <th style="width: 24%;">模型 / 架构</th>
               <th style="width: 20%;">Effort 级别</th>
-              <th>智商指数 (Intelligence)</th>
+              <th>综合指数</th>
               <th>编程指数 (Coding)</th>
               <th>输出速度 (Tokens/s)</th>
-              <th>预估单任务成本 (USD)</th>
+              <th>综合指数预估 API 成本 (USD)</th>
             </tr>
           </thead>
           <tbody id="grok-family-body"></tbody>
@@ -959,10 +959,10 @@
             <tr>
               <th style="width: 24%;">模型名称</th>
               <th style="width: 20%;">Effort 级别</th>
-              <th>智商指数 (Intelligence)</th>
+              <th>综合指数</th>
               <th>编程指数 (Coding)</th>
               <th>输出速度 (Tokens/s)</th>
-              <th>预估单任务成本 (USD)</th>
+              <th>综合指数预估 API 成本 (USD)</th>
             </tr>
           </thead>
           <tbody id="cn-family-body"></tbody>
@@ -980,10 +980,10 @@
             <tr>
               <th style="width: 24%;">模型名称</th>
               <th style="width: 20%;">Effort 级别</th>
-              <th>智商指数 (Intelligence)</th>
+              <th>综合指数</th>
               <th>编程指数 (Coding)</th>
               <th>输出速度 (Tokens/s)</th>
-              <th>预估单任务成本 (USD)</th>
+              <th>综合指数预估 API 成本 (USD)</th>
             </tr>
           </thead>
           <tbody id="other-family-body"></tbody>
@@ -1394,7 +1394,7 @@
         const modelColor = getModelColor(item.model, meta?.creator);
         const harnessClass = getHarnessClass(item.agent_harness);
 
-        const solveRateStr = item.solve_rate !== null && item.solve_rate !== undefined ? item.solve_rate.toFixed(1) : '-';
+        const indexScoreStr = Number.isFinite(item.index_score) ? item.index_score.toFixed(2) : '–';
         const avgTimeStr = item.avg_time_min !== null && item.avg_time_min !== undefined ? `${item.avg_time_min.toFixed(1)} min` : '-';
         const costStr = item.cost_usd !== null && item.cost_usd !== undefined ? `$${item.cost_usd.toFixed(2)}` : '-';
 
@@ -1403,7 +1403,7 @@
             <td style="text-align: center;"><span class="rank-num ${rankClass}">#${rank}</span></td>
             <td><span class="agent-harness-badge ${harnessClass}">${escapeHtml(item.agent_harness)}</span></td>
             <td style="color: ${modelColor}; font-weight: 700;">${escapeHtml(item.model)}</td>
-            <td style="font-weight: 800; color: #0f172a;">${solveRateStr}</td>
+            <td style="font-weight: 800; color: #0f172a;">${indexScoreStr}</td>
             <td style="color: var(--text-muted); font-weight: 600;">${avgTimeStr}</td>
             <td style="color: var(--text-muted); font-weight: 600;">${costStr}</td>
           </tr>
@@ -1414,7 +1414,7 @@
 
     function renderAgentSection() {
       if (!rawDashboardData) return;
-      visibleCodingAgents = (rawDashboardData.coding_agent_leaderboard || []).filter(item => !isAgentExcluded(item));
+      visibleCodingAgents = (rawDashboardData.coding_agent_leaderboard || []).filter(item => Number.isFinite(item.index_score) && !isAgentExcluded(item));
       renderHarnessFilterBar(visibleCodingAgents);
       selectHarnessFilter(currentHarnessFilter);
     }
@@ -1455,8 +1455,8 @@
       const speedFiltered = (rawDashboardData.speed_tokens_per_sec || []).filter(i => !isMetricModelExcluded(i.model));
       const costFiltered = (rawDashboardData.cost_per_task_usd || []).filter(i => !isMetricModelExcluded(i.model));
 
-      renderBarCard('intel-list', intelFiltered, 'score', v => v.toFixed(1));
-      renderBarCard('coding-list', codingFiltered, 'coding_score', v => v.toFixed(1));
+      renderBarCard('intel-list', intelFiltered, 'score', v => v.toFixed(2));
+      renderBarCard('coding-list', codingFiltered, 'coding_score', v => v.toFixed(2));
       renderBarCard('speed-list', speedFiltered, 'speed_tps', v => `${v.toFixed(1)} t/s`);
       renderBarCard('cost-list', costFiltered, 'cost_usd', v => `$${v.toFixed(3)}`);
     }
@@ -1543,10 +1543,10 @@
         const fam = getModelFamily(fullName, creator);
         const color = getModelColor(fullName, creator);
         const entry = modelMap[fullName];
-        const intel = entry.intel !== undefined && entry.intel !== null ? entry.intel.toFixed(1) : '-';
-        const coding = entry.coding !== undefined && entry.coding !== null ? entry.coding.toFixed(1) : '-';
-        const speed = entry.speed !== undefined && entry.speed !== null ? entry.speed.toFixed(1) + ' t/s' : '-';
-        const cost = entry.cost !== undefined && entry.cost !== null ? '$' + entry.cost.toFixed(4) : '-';
+        const intel = entry.intel !== undefined && entry.intel !== null ? entry.intel.toFixed(2) : '–';
+        const coding = entry.coding !== undefined && entry.coding !== null ? entry.coding.toFixed(2) : '–';
+        const speed = entry.speed !== undefined && entry.speed !== null ? entry.speed.toFixed(1) + ' t/s' : '–';
+        const cost = entry.cost !== undefined && entry.cost !== null ? '$' + entry.cost.toFixed(3) : '–';
 
         buckets[fam].push({ fullName, creator, color, intel, coding, speed, cost });
       });
@@ -1601,7 +1601,19 @@
     }
 
     function renderDashboard(rawData) {
-      rawDashboardData = rawData;
+      const method = rawData.methodology;
+      // An old unversioned snapshot must not be displayed as the new benchmark.
+      rawDashboardData = method ? rawData : { model_meta: {} };
+      if (method) {
+        const ids = { intelligence_index: 'method-intel', coding_index: 'method-coding',
+          speed_tokens_per_sec: 'method-speed', cost_per_task_usd: 'method-cost',
+          coding_agent_leaderboard: 'method-agent' };
+        for (const [metric, id] of Object.entries(ids)) {
+          document.getElementById(id).textContent = method[metric].label;
+        }
+        document.getElementById('agent-components').textContent =
+          method.coding_agent_leaderboard.components.join(' / ') + ' 等权。';
+      }
 
       if (rawData.updated_at) {
         const dateEl = document.getElementById('update-date-text');
@@ -1613,7 +1625,7 @@
       renderExcludedTags('metrics');
       renderAgentSection();
       renderMetricsSection();
-      renderFamilyTables(rawData);
+      renderFamilyTables(rawDashboardData);
 
       const changelogContainer = document.getElementById('changelog-container');
       changelogContainer.innerHTML = '';
@@ -1629,13 +1641,45 @@
     }
 
     const latestData = {
-  "updated_at": "2026-12-19 10:16:08",
+  "updated_at": "2026-12-19 17:07:42",
   "source": "https://artificialanalysis.ai/leaderboards/models",
   "agents_source": "https://artificialanalysis.ai/agents/coding-agents",
+  "methodology": {
+    "intelligence_index": {
+      "version": "5.1",
+      "label": "Intelligence Index v5.1 · 综合分 · 越高越好",
+      "source": "https://artificialanalysis.ai/leaderboards/models"
+    },
+    "coding_index": {
+      "version": "4.1",
+      "label": "Terminal-Bench 4.1 · 得分（百分制）· 越高越好",
+      "source": "https://artificialanalysis.ai/leaderboards/models"
+    },
+    "speed_tokens_per_sec": {
+      "label": "模型输出吞吐（tokens/s，非任务耗时）· 越高越快",
+      "source": "https://artificialanalysis.ai/leaderboards/models"
+    },
+    "cost_per_task_usd": {
+      "version": "5.1",
+      "label": "Intelligence Index v5.1 · 预估 API 成本（USD/任务）· 越低越省",
+      "source": "https://artificialanalysis.ai/leaderboards/models"
+    },
+    "coding_agent_leaderboard": {
+      "version": "2.1",
+      "label": "Coding Agent Index v2.1",
+      "source": "https://artificialanalysis.ai/agents/coding-agents",
+      "components": [
+        "FrontierCode-AA 2.0",
+        "Terminal-Bench 4.1",
+        "SWE-Atlas-QnA-AA"
+      ]
+    }
+  },
   "coding_agent_leaderboard": [
     {
       "agent_harness": "Perplexity CLI",
       "model": "Gemini 4 Carbon (high) + Claude Opus 5.5 critic (max)",
+      "index_score": 60.2203282828283,
       "solve_rate": 60.2203282828283,
       "avg_time_min": 58.68480004887583,
       "cost_usd": 10.9217991165689,
@@ -1644,6 +1688,7 @@
     {
       "agent_harness": "GitHub Copilot",
       "model": "Copilot Fusion (max)",
+      "index_score": 60.1443523949169,
       "solve_rate": 60.1443523949169,
       "avg_time_min": 29.788114559121667,
       "cost_usd": 4.13317635473009,
@@ -1652,6 +1697,7 @@
     {
       "agent_harness": "Antigravity",
       "model": "Gemini 4 Neon (Xhigh)",
+      "index_score": 58.639559302704505,
       "solve_rate": 58.639559302704505,
       "avg_time_min": 30.484773599344667,
       "cost_usd": 6.860329686294014,
@@ -1660,6 +1706,7 @@
     {
       "agent_harness": "Claude Code",
       "model": "Claude Fable 5.2 (Xhigh, Default Fallback)",
+      "index_score": 58.4719045291626,
       "solve_rate": 58.4719045291626,
       "avg_time_min": 53.256890303120834,
       "cost_usd": 15.469299652229711,
@@ -1668,6 +1715,7 @@
     {
       "agent_harness": "Devin Fusion",
       "model": "Claude Opus 5.5 Max + GPT-6 Luna High",
+      "index_score": 58.403088954056706,
       "solve_rate": 58.403088954056706,
       "avg_time_min": 54.92985083179467,
       "cost_usd": 8.75258496053315,
@@ -1676,6 +1724,7 @@
     {
       "agent_harness": "Claude Code",
       "model": "Claude Fable 5.2 (High, Default Fallback)",
+      "index_score": 58.2357078853046,
       "solve_rate": 58.2357078853046,
       "avg_time_min": 31.315992288476163,
       "cost_usd": 7.506833848955203,
@@ -1684,6 +1733,7 @@
     {
       "agent_harness": "Claude Code",
       "model": "Claude Opus 5.5 (Max, Default Fallback)",
+      "index_score": 58.158632290648406,
       "solve_rate": 58.158632290648406,
       "avg_time_min": 65.32009895776767,
       "cost_usd": 12.613182516098568,
@@ -1692,6 +1742,7 @@
     {
       "agent_harness": "Claude Code",
       "model": "Claude Sonnet 5.5 (Max, Default Fallback)",
+      "index_score": 56.3314945150429,
       "solve_rate": 56.3314945150429,
       "avg_time_min": 86.78795991546284,
       "cost_usd": 11.39857189877927,
@@ -1700,6 +1751,7 @@
     {
       "agent_harness": "Claude Code",
       "model": "Claude Fable 5.2 (Max, Default Fallback)",
+      "index_score": 55.7395478983382,
       "solve_rate": 55.7395478983382,
       "avg_time_min": 129.46003862369216,
       "cost_usd": 44.22449825671103,
@@ -1708,6 +1760,7 @@
     {
       "agent_harness": "Antigravity",
       "model": "Gemini 4 Carbon (High)",
+      "index_score": 55.465927826653605,
       "solve_rate": 55.465927826653605,
       "avg_time_min": 33.5912204463995,
       "cost_usd": 9.750051288560172,
@@ -1716,6 +1769,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.3 Astra (Max)",
+      "index_score": 55.2875931356577,
       "solve_rate": 55.2875931356577,
       "avg_time_min": 22.6715441742695,
       "cost_usd": 6.19719049464992,
@@ -1724,6 +1778,7 @@
     {
       "agent_harness": "Antigravity",
       "model": "Gemini 4 Neon (High)",
+      "index_score": 55.1578505484957,
       "solve_rate": 55.1578505484957,
       "avg_time_min": 23.431279295192,
       "cost_usd": 4.0974895299519005,
@@ -1732,6 +1787,7 @@
     {
       "agent_harness": "Muse Code",
       "model": "Muse Wonder Full (Max)",
+      "index_score": 54.477460356250695,
       "solve_rate": 54.477460356250695,
       "avg_time_min": 33.721078729951834,
       "cost_usd": null,
@@ -1740,6 +1796,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.3 Astra (Xhigh)",
+      "index_score": 53.616106495058105,
       "solve_rate": 53.616106495058105,
       "avg_time_min": 14.369885439294384,
       "cost_usd": 3.3477724256660575,
@@ -1748,6 +1805,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.3 Astra (High)",
+      "index_score": 53.578635005973695,
       "solve_rate": 53.578635005973695,
       "avg_time_min": 10.516844954699316,
       "cost_usd": 2.1484115453991723,
@@ -1756,6 +1814,7 @@
     {
       "agent_harness": "GitHub Copilot",
       "model": "MAI Code 2.1 (Max)",
+      "index_score": 53.4983471814923,
       "solve_rate": 53.4983471814923,
       "avg_time_min": 37.21177786919366,
       "cost_usd": 0.521124278045916,
@@ -1764,6 +1823,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.2 Astra (Max)",
+      "index_score": 53.470227815792306,
       "solve_rate": 53.470227815792306,
       "avg_time_min": 25.112457027714502,
       "cost_usd": 5.116919949371592,
@@ -1772,6 +1832,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.2 Astra (Xhigh)",
+      "index_score": 53.121247963506,
       "solve_rate": 53.121247963506,
       "avg_time_min": 16.53917141939103,
       "cost_usd": 3.1979110852488017,
@@ -1780,6 +1841,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6 Astra (Max)",
+      "index_score": 53.0999198979038,
       "solve_rate": 53.0999198979038,
       "avg_time_min": 25.990572982513335,
       "cost_usd": 7.625489243747186,
@@ -1788,6 +1850,7 @@
     {
       "agent_harness": "Claude Code",
       "model": "Claude Fable 5.2 (Medium, Default Fallback)",
+      "index_score": 53.04187058759639,
       "solve_rate": 53.04187058759639,
       "avg_time_min": 15.129312573313785,
       "cost_usd": 2.89038509425835,
@@ -1796,6 +1859,7 @@
     {
       "agent_harness": "Claude Code",
       "model": "Claude Fable 5.1 (Max, Default Fallback)",
+      "index_score": 52.489956554795306,
       "solve_rate": 52.489956554795306,
       "avg_time_min": 36.34521312045183,
       "cost_usd": 11.704592829641319,
@@ -1804,6 +1868,7 @@
     {
       "agent_harness": "Antigravity",
       "model": "Gemini 4 Hydrogen (Xhigh)",
+      "index_score": 52.31665933528839,
       "solve_rate": 52.31665933528839,
       "avg_time_min": 32.104982947757165,
       "cost_usd": 4.452750169905282,
@@ -1812,6 +1877,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.2 Astra (High)",
+      "index_score": 52.2778597806017,
       "solve_rate": 52.2778597806017,
       "avg_time_min": 15.789337298613367,
       "cost_usd": 2.371803913771108,
@@ -1820,6 +1886,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.1 Sol (Max)",
+      "index_score": 52.159890300858,
       "solve_rate": 52.159890300858,
       "avg_time_min": 21.899552028348,
       "cost_usd": 1.5065869065928608,
@@ -1828,6 +1895,7 @@
     {
       "agent_harness": "Devin Fusion",
       "model": "Gemini 4 Neon Medium + GPT-6.2 Sol High",
+      "index_score": 52.10861518409911,
       "solve_rate": 52.10861518409911,
       "avg_time_min": 12.02307213895225,
       "cost_usd": 1.02371159179429,
@@ -1836,6 +1904,7 @@
     {
       "agent_harness": "Antigravity",
       "model": "Gemini 4 Hydrogen (High)",
+      "index_score": 50.409854730096704,
       "solve_rate": 50.409854730096704,
       "avg_time_min": 19.77273275768433,
       "cost_usd": 2.2436292716943114,
@@ -1844,6 +1913,7 @@
     {
       "agent_harness": "Antigravity",
       "model": "Gemini Helium (Xhigh)",
+      "index_score": 50.1167394373846,
       "solve_rate": 50.1167394373846,
       "avg_time_min": 14.9738987971109,
       "cost_usd": 1.734469415922226,
@@ -1852,6 +1922,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.3 Astra (Medium)",
+      "index_score": 49.9572059302704,
       "solve_rate": 49.9572059302704,
       "avg_time_min": 8.061565566507367,
       "cost_usd": 1.0543284135146012,
@@ -1860,6 +1931,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.2 Sol (Xhigh)",
+      "index_score": 49.7854108287173,
       "solve_rate": 49.7854108287173,
       "avg_time_min": 12.597077825295967,
       "cost_usd": 0.8980194131553201,
@@ -1868,14 +1940,16 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.2 Astra (Medium)",
+      "index_score": 49.0562984685565,
       "solve_rate": 49.0562984685565,
       "avg_time_min": 11.588663725969367,
       "cost_usd": 1.202238571568918,
       "brand": "gpt"
     },
     {
-      "agent_harness": "DSH",
+      "agent_harness": "DeepSeek Harness",
       "model": "DeepSeek V4.1 Flash 1214 (Max)",
+      "index_score": 48.9892345497991,
       "solve_rate": 48.9892345497991,
       "avg_time_min": 19.378939278990668,
       "cost_usd": 0.4341931151733205,
@@ -1884,6 +1958,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.1 Terra (Max)",
+      "index_score": 48.6481600955794,
       "solve_rate": 48.6481600955794,
       "avg_time_min": 28.092153923192498,
       "cost_usd": 1.5308471982459535,
@@ -1892,6 +1967,7 @@
     {
       "agent_harness": "Kimi Code CLI",
       "model": "Kimi K3.1 Pro",
+      "index_score": 48.638030574562805,
       "solve_rate": 48.638030574562805,
       "avg_time_min": 41.808818499963834,
       "cost_usd": 2.9446441852492624,
@@ -1900,6 +1976,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.2 Sol (Max)",
+      "index_score": 48.6171442923862,
       "solve_rate": 48.6171442923862,
       "avg_time_min": 17.5229413182,
       "cost_usd": 1.2157296114476108,
@@ -1908,6 +1985,7 @@
     {
       "agent_harness": "Claude Code",
       "model": "Claude Fable 5.2 (Low, Default Fallback)",
+      "index_score": 47.962684913652694,
       "solve_rate": 47.962684913652694,
       "avg_time_min": 13.353895800296867,
       "cost_usd": 2.4949967536178352,
@@ -1916,6 +1994,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.2 Sol (High)",
+      "index_score": 47.455238405561,
       "solve_rate": 47.455238405561,
       "avg_time_min": 10.589595049056884,
       "cost_usd": 0.7638440246776945,
@@ -1924,6 +2003,7 @@
     {
       "agent_harness": "Antigravity",
       "model": "Gemini Helium (High)",
+      "index_score": 46.8800048875855,
       "solve_rate": 46.8800048875855,
       "avg_time_min": 13.438491749936635,
       "cost_usd": 1.2728277737194862,
@@ -1932,14 +2012,16 @@
     {
       "agent_harness": "Claude Code",
       "model": "Claude Opus 5.5 (Medium, Default Fallback)",
+      "index_score": 46.8391186054089,
       "solve_rate": 46.8391186054089,
       "avg_time_min": 17.362450275152998,
       "cost_usd": 1.88134596456052,
       "brand": "claude"
     },
     {
-      "agent_harness": "DSH",
+      "agent_harness": "DeepSeek Harness",
       "model": "DeepSeek V4.1 Flash 1214 (High)",
+      "index_score": 46.5357966764418,
       "solve_rate": 46.5357966764418,
       "avg_time_min": 16.77670239401183,
       "cost_usd": 0.36208106930806583,
@@ -1948,6 +2030,7 @@
     {
       "agent_harness": "Muse Code",
       "model": "Muse Ember 1.1 (Max)",
+      "index_score": 45.9441226783969,
       "solve_rate": 45.9441226783969,
       "avg_time_min": 20.329540823331836,
       "cost_usd": 0.07741274074281282,
@@ -1956,6 +2039,7 @@
     {
       "agent_harness": "Antigravity",
       "model": "Gemini 4 Argon (High)",
+      "index_score": 45.4992429673075,
       "solve_rate": 45.4992429673075,
       "avg_time_min": 37.72582420644617,
       "cost_usd": 9.459023214443901,
@@ -1964,6 +2048,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.2 Sol (Medium)",
+      "index_score": 45.3516511893125,
       "solve_rate": 45.3516511893125,
       "avg_time_min": 8.4322842637848,
       "cost_usd": 0.5717863807280066,
@@ -1972,6 +2057,7 @@
     {
       "agent_harness": "Muse Code",
       "model": "Muse Wonder (Max)",
+      "index_score": 44.475184642120105,
       "solve_rate": 44.475184642120105,
       "avg_time_min": 27.205655934796003,
       "cost_usd": 7.591950058121872,
@@ -1980,6 +2066,7 @@
     {
       "agent_harness": "Mistral Vibe",
       "model": "Mistral 5 Flash (Max)",
+      "index_score": 43.0699790919952,
       "solve_rate": 43.0699790919952,
       "avg_time_min": 30.251225133050998,
       "cost_usd": 0.6653048809756505,
@@ -1988,6 +2075,7 @@
     {
       "agent_harness": "Grok Build",
       "model": "Grok 4.7 (Xhigh)",
+      "index_score": 41.6396947974367,
       "solve_rate": 41.6396947974367,
       "avg_time_min": 36.63264487391834,
       "cost_usd": 15.3499017442707,
@@ -1996,6 +2084,7 @@
     {
       "agent_harness": "Mistral Vibe",
       "model": "Mistral Large 4 (High)",
+      "index_score": 40.5885380688606,
       "solve_rate": 40.5885380688606,
       "avg_time_min": 49.0395181845335,
       "cost_usd": 1.34308297720647,
@@ -2004,6 +2093,7 @@
     {
       "agent_harness": "OpenCode",
       "model": "GLM-5.3 (Max)",
+      "index_score": 40.117560280221596,
       "solve_rate": 40.117560280221596,
       "avg_time_min": 52.78676819811017,
       "cost_usd": 5.409056202392271,
@@ -2012,6 +2102,7 @@
     {
       "agent_harness": "Muse Code",
       "model": "Muse Ember (Max)",
+      "index_score": 39.6886187140219,
       "solve_rate": 39.6886187140219,
       "avg_time_min": 19.85259308316133,
       "cost_usd": 0.21644309772897935,
@@ -2020,6 +2111,7 @@
     {
       "agent_harness": "Kimi Code CLI",
       "model": "Kimi K3.1 Pro (High)",
+      "index_score": 39.070087161942,
       "solve_rate": 39.070087161942,
       "avg_time_min": 23.43973478195933,
       "cost_usd": 2.4990118262476013,
@@ -2028,6 +2120,7 @@
     {
       "agent_harness": "GitHub Copilot",
       "model": "MAI Code 2",
+      "index_score": 38.964939991311,
       "solve_rate": 38.964939991311,
       "avg_time_min": 35.331282245393,
       "cost_usd": 0.500877470644618,
@@ -2036,14 +2129,16 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.2 Sol (Low)",
+      "index_score": 37.1599956554795,
       "solve_rate": 37.1599956554795,
       "avg_time_min": 7.19545300496,
       "cost_usd": 0.32526370956583217,
       "brand": "gpt"
     },
     {
-      "agent_harness": "DSH",
+      "agent_harness": "DeepSeek Harness",
       "model": "DeepSeek V4.1 Flash 1017 (Max)",
+      "index_score": 36.8337115781471,
       "solve_rate": 36.8337115781471,
       "avg_time_min": 31.444245550034335,
       "cost_usd": 0.320957200254155,
@@ -2052,6 +2147,7 @@
     {
       "agent_harness": "ZCode",
       "model": "GLM-5.3-Flash (Max)",
+      "index_score": 36.8214624742044,
       "solve_rate": 36.8214624742044,
       "avg_time_min": 45.565265300857995,
       "cost_usd": 0.5437107267431323,
@@ -2060,6 +2156,7 @@
     {
       "agent_harness": "Muse Code",
       "model": "Muse Spark 1.3 (Max)",
+      "index_score": 36.7706495058108,
       "solve_rate": 36.7706495058108,
       "avg_time_min": 24.443544365247497,
       "cost_usd": 4.33726857901732,
@@ -2068,6 +2165,7 @@
     {
       "agent_harness": "Claude Code",
       "model": "Step 5 Preview",
+      "index_score": 35.7861713913327,
       "solve_rate": 35.7861713913327,
       "avg_time_min": 59.5142494248035,
       "cost_usd": 5.992552436899545,
@@ -2076,6 +2174,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.2 Astra (Low)",
+      "index_score": 35.578306180080396,
       "solve_rate": 35.578306180080396,
       "avg_time_min": 7.821519445802116,
       "cost_usd": 0.7041831624949644,
@@ -2084,6 +2183,7 @@
     {
       "agent_harness": "Claude Code",
       "model": "ERNIE 5.5 Flash Preview",
+      "index_score": 34.3735934614967,
       "solve_rate": 34.3735934614967,
       "avg_time_min": 32.138872509594165,
       "cost_usd": 15.4677409426659,
@@ -2092,6 +2192,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6.3 Astra (Low)",
+      "index_score": 34.3639114260888,
       "solve_rate": 34.3639114260888,
       "avg_time_min": 6.058438773940116,
       "cost_usd": 0.5203116861696314,
@@ -2100,6 +2201,7 @@
     {
       "agent_harness": "Antigravity",
       "model": "Gemini Helium (Medium)",
+      "index_score": 33.7893803627675,
       "solve_rate": 33.7893803627675,
       "avg_time_min": 8.340543681438033,
       "cost_usd": 0.629383737860705,
@@ -2108,6 +2210,7 @@
     {
       "agent_harness": "Claude Code",
       "model": "Qwen3.8 Max",
+      "index_score": 32.7277079939177,
       "solve_rate": 32.7277079939177,
       "avg_time_min": 81.4400559596865,
       "cost_usd": 4.02533866949029,
@@ -2116,6 +2219,7 @@
     {
       "agent_harness": "Mistral Vibe",
       "model": "Mistral 5 Nano (Max)",
+      "index_score": 31.2695204735528,
       "solve_rate": 31.2695204735528,
       "avg_time_min": 33.781246822616836,
       "cost_usd": 0.35002802963846336,
@@ -2124,6 +2228,7 @@
     {
       "agent_harness": "Mistral Vibe",
       "model": "Mistral Large 4 (Medium)",
+      "index_score": 29.6112186379928,
       "solve_rate": 29.6112186379928,
       "avg_time_min": 43.05157260463049,
       "cost_usd": 1.02273104493918,
@@ -2132,6 +2237,7 @@
     {
       "agent_harness": "Claude Code",
       "model": "Claude Haiku 5.5 (Max)",
+      "index_score": 29.5910380688606,
       "solve_rate": 29.5910380688606,
       "avg_time_min": 77.431077575486,
       "cost_usd": 2.25403965932735,
@@ -2140,6 +2246,7 @@
     {
       "agent_harness": "Claude Code",
       "model": "Claude Sonnet 5.5 (Medium, Default Fallback)",
+      "index_score": 29.4875293255132,
       "solve_rate": 29.4875293255132,
       "avg_time_min": 11.11612729671265,
       "cost_usd": 0.6310842190464638,
@@ -2148,6 +2255,7 @@
     {
       "agent_harness": "Codex Agent CLI",
       "model": "GPT-6 Luna (Max)",
+      "index_score": 25.893788421853,
       "solve_rate": 25.893788421853,
       "avg_time_min": 23.527090340230334,
       "cost_usd": 0.19217143913196935,
@@ -2156,6 +2264,7 @@
     {
       "agent_harness": "Mirror",
       "model": "Beam 1.0",
+      "index_score": 15.4770250896058,
       "solve_rate": 15.4770250896058,
       "avg_time_min": 40.450987337985495,
       "cost_usd": 0.30843081634837477,
@@ -2164,6 +2273,7 @@
     {
       "agent_harness": "Antigravity",
       "model": "Gemini Helium (Low)",
+      "index_score": 13.7695576735093,
       "solve_rate": 13.7695576735093,
       "avg_time_min": 3.862571766500133,
       "cost_usd": 0.2235714534443355,
@@ -2551,34 +2661,62 @@
   "coding_index": [
     {
       "model": "Kimi K3.1 Pro",
-      "coding_score": 67.1717171717172
+      "coding_score": 68.1818181818182
+    },
+    {
+      "model": "GPT-6.3 Astra (xhigh)",
+      "coding_score": 66.6666666666667
+    },
+    {
+      "model": "GPT-6.3 Astra (max)",
+      "coding_score": 66.1616161616162
     },
     {
       "model": "Gemini 4 Carbon (high)",
-      "coding_score": 65.1515151515151
+      "coding_score": 66.1616161616162
     },
     {
       "model": "Gemini 4 Neon (xhigh)",
-      "coding_score": 63.636363636363605
+      "coding_score": 65.1515151515151
     },
     {
       "model": "Claude Sonnet 5.5 (max)",
+      "coding_score": 65.1515151515151
+    },
+    {
+      "model": "GPT-6.3 Astra (high)",
+      "coding_score": 64.1414141414141
+    },
+    {
+      "model": "GPT-6.3 Astra (persistent)",
+      "coding_score": 63.636363636363605
+    },
+    {
+      "model": "Gemini 4 Neon (high)",
       "coding_score": 63.636363636363605
     },
     {
       "model": "Gemini 4 Carbon (low)",
-      "coding_score": 62.626262626262594
+      "coding_score": 62.121212121212096
+    },
+    {
+      "model": "Gemini 4 Carbon (medium)",
+      "coding_score": 61.616161616161605
+    },
+    {
+      "model": "Claude Fable 5.2 (max)",
+      "coding_score": 61.616161616161605
     },
     {
       "model": "Claude Fable 5.2 (xhigh)",
       "coding_score": 61.616161616161605
     },
     {
-      "model": "Gemini 4 Neon (high)",
+      "model": "Gemini Helium (xhigh)",
       "coding_score": 61.616161616161605
     },
     {
-      "model": "Gemini 4 Carbon (medium)",
+      "model": "GPT-6.3 Astra (medium)",
       "coding_score": 60.606060606060595
     },
     {
@@ -2586,63 +2724,71 @@
       "coding_score": 60.1010101010101
     },
     {
-      "model": "Claude Opus 5.5 (max)",
-      "coding_score": 59.5959595959596
-    },
-    {
-      "model": "Claude Fable 5.2 (max)",
-      "coding_score": 59.5959595959596
+      "model": "Claude Fable 5.2 (high)",
+      "coding_score": 60.1010101010101
     },
     {
       "model": "Claude Opus 5.5 (xhigh)",
       "coding_score": 59.5959595959596
     },
     {
-      "model": "Claude Fable 5.2 (high)",
-      "coding_score": 59.5959595959596
+      "model": "Claude Opus 5.5 (max)",
+      "coding_score": 59.09090909090911
+    },
+    {
+      "model": "Gemini Helium (high)",
+      "coding_score": 58.0808080808081
     },
     {
       "model": "GPT-6.2 Sol (high)",
-      "coding_score": 58.585858585858595
-    },
-    {
-      "model": "Claude Sonnet 5.5 (xhigh)",
-      "coding_score": 57.07070707070711
+      "coding_score": 58.0808080808081
     },
     {
       "model": "Gemini 4 Argon (high)",
-      "coding_score": 57.07070707070711
+      "coding_score": 58.0808080808081
     },
     {
-      "model": "Muse Wonder Full (max)",
-      "coding_score": 57.07070707070711
-    },
-    {
-      "model": "Claude Opus 5.5 (high)",
+      "model": "Claude Sonnet 5.5 (xhigh)",
       "coding_score": 56.565656565656596
     },
     {
-      "model": "GPT-6.2 Sol (xhigh)",
-      "coding_score": 56.0606060606061
-    },
-    {
-      "model": "GPT-6.2 Sol (medium)",
-      "coding_score": 56.0606060606061
-    },
-    {
       "model": "GPT-6.1 Terra (max)",
-      "coding_score": 55.5555555555556
+      "coding_score": 56.565656565656596
     },
     {
-      "model": "Claude Fable 5.2 (medium)",
-      "coding_score": 55.050505050505
+      "model": "MiniMax-M4 (max)",
+      "coding_score": 56.0606060606061
     },
     {
       "model": "Gemini 4 Argon (medium)",
+      "coding_score": 56.0606060606061
+    },
+    {
+      "model": "Gemini 4 Hydrogen (high)",
+      "coding_score": 56.0606060606061
+    },
+    {
+      "model": "Claude Opus 5.5 (high)",
+      "coding_score": 56.0606060606061
+    },
+    {
+      "model": "Muse Wonder Full (max)",
+      "coding_score": 55.5555555555556
+    },
+    {
+      "model": "GPT-6.2 Sol (xhigh)",
       "coding_score": 55.050505050505
     },
     {
       "model": "Gemini 4 Neon (medium)",
+      "coding_score": 55.050505050505
+    },
+    {
+      "model": "Gemini 4 Hydrogen (xhigh)",
+      "coding_score": 55.050505050505
+    },
+    {
+      "model": "Claude Fable 5.2 (medium)",
       "coding_score": 54.5454545454545
     },
     {
@@ -2650,36 +2796,68 @@
       "coding_score": 54.5454545454545
     },
     {
-      "model": "Gemini 4 Hydrogen (high)",
+      "model": "Muse Ember 1.1 (max)",
       "coding_score": 54.040404040404
     },
     {
-      "model": "Gemini 4 Hydrogen (xhigh)",
+      "model": "GPT-6.2 Sol (medium)",
       "coding_score": 53.5353535353535
     },
     {
-      "model": "GPT-5.3 Codex (xhigh)",
+      "model": "Muse Wonder (max)",
+      "coding_score": 53.5353535353535
+    },
+    {
+      "model": "DeepSeek V4.1 Flash 1214 (max)",
       "coding_score": 53.030303030303
     },
     {
       "model": "Claude Opus 5.5 (medium)",
+      "coding_score": 53.030303030303
+    },
+    {
+      "model": "DeepSeek V4.1 Flash 1214 (high)",
       "coding_score": 52.5252525252525
     },
     {
-      "model": "Muse Wonder (max)",
-      "coding_score": 52.020202020202
+      "model": "MiniMax-M4 (low)",
+      "coding_score": 49.494949494949495
     },
     {
-      "model": "KAT-Coder-Pro V2",
-      "coding_score": 49.2424242424242
+      "model": "Amazon Ergo",
+      "coding_score": 48.989898989899
+    },
+    {
+      "model": "GPT-6.3 Astra (low)",
+      "coding_score": 48.4848484848485
+    },
+    {
+      "model": "MiniMax-M4 (medium)",
+      "coding_score": 48.4848484848485
     },
     {
       "model": "Qwen4 Max",
-      "coding_score": 48.4848484848485
+      "coding_score": 47.474747474747495
     },
     {
       "model": "GPT-6.1 Terra (xhigh)",
       "coding_score": 46.4646464646465
+    },
+    {
+      "model": "GLM-5.4 (max)",
+      "coding_score": 46.4646464646465
+    },
+    {
+      "model": "MiniMax-M4 (xhigh)",
+      "coding_score": 44.949494949495
+    },
+    {
+      "model": "Step 5",
+      "coding_score": 44.4444444444444
+    },
+    {
+      "model": "Mistral 5 Flash (max)",
+      "coding_score": 44.4444444444444
     },
     {
       "model": "Claude Sonnet 5.5 (high)",
@@ -2687,7 +2865,15 @@
     },
     {
       "model": "GPT-6.1 Terra (high)",
+      "coding_score": 42.9292929292929
+    },
+    {
+      "model": "MiniMax-M4 (high)",
       "coding_score": 41.9191919191919
+    },
+    {
+      "model": "Gemini Helium (medium)",
+      "coding_score": 39.3939393939394
     },
     {
       "model": "Muse Wonder (high)",
@@ -2699,19 +2885,35 @@
     },
     {
       "model": "Tencent Hy4",
+      "coding_score": 37.878787878787904
+    },
+    {
+      "model": "GLM-5.4 (high)",
       "coding_score": 37.3737373737374
     },
     {
-      "model": "o3",
-      "coding_score": 37.121212121212096
-    },
-    {
-      "model": "Qwen3.5 397B A17B (non-reasoning)",
-      "coding_score": 35.6060606060606
+      "model": "Beam 2.0 (Pre-RL Checkpoint)",
+      "coding_score": 36.363636363636395
     },
     {
       "model": "MiMo-V2.6-Pro",
+      "coding_score": 35.3535353535354
+    },
+    {
+      "model": "Ling 3.2 Flash",
+      "coding_score": 35.3535353535354
+    },
+    {
+      "model": "Muse Glimmer 1.5 (xhigh)",
       "coding_score": 34.8484848484849
+    },
+    {
+      "model": "GLM-5.4 (low)",
+      "coding_score": 33.8383838383838
+    },
+    {
+      "model": "Claude Haiku 5.5 (max)",
+      "coding_score": 33.3333333333333
     },
     {
       "model": "Gemini 4 Neon (low)",
@@ -2722,80 +2924,56 @@
       "coding_score": 32.8282828282828
     },
     {
-      "model": "Claude Haiku 5.5 (max)",
+      "model": "Mistral 5 Nano (max)",
       "coding_score": 32.8282828282828
     },
     {
       "model": "GPT-6.1 Terra (medium)",
-      "coding_score": 32.3232323232323
+      "coding_score": 31.818181818181802
     },
     {
       "model": "Claude Opus 5.5 (low)",
       "coding_score": 31.313131313131297
     },
     {
+      "model": "Claude Sonnet 5.5 (medium)",
+      "coding_score": 30.303030303030297
+    },
+    {
       "model": "ERNIE 5.5 Flash Preview",
       "coding_score": 30.303030303030297
     },
     {
-      "model": "Gemma 4 31B (non-reasoning)",
-      "coding_score": 30.303030303030297
-    },
-    {
-      "model": "Claude Sonnet 5.5 (medium)",
-      "coding_score": 29.7979797979798
+      "model": "Nex N3-Flash-Preview (max)",
+      "coding_score": 29.292929292929298
     },
     {
       "model": "Nanbeige4.3-33B",
-      "coding_score": 29.7979797979798
-    },
-    {
-      "model": "Qwen3.5 122B A10B (non-reasoning)",
-      "coding_score": 29.545454545454504
+      "coding_score": 29.292929292929298
     },
     {
       "model": "Claude Haiku 5.5 (xhigh)",
-      "coding_score": 29.292929292929298
-    },
-    {
-      "model": "Gemini 4 Hydrogen (medium)",
-      "coding_score": 29.292929292929298
-    },
-    {
-      "model": "JT-35B-Flash",
       "coding_score": 28.7878787878788
     },
     {
       "model": "Quasar 1.2 358B (max)",
-      "coding_score": 28.7878787878788
+      "coding_score": 28.282828282828298
     },
     {
-      "model": "GPT-6.1 Terra (non-reasoning)",
-      "coding_score": 26.7676767676768
+      "model": "Gemini 4 Hydrogen (medium)",
+      "coding_score": 28.282828282828298
     },
     {
       "model": "Ling-3.2-air",
-      "coding_score": 26.7676767676768
+      "coding_score": 27.2727272727273
     },
     {
-      "model": "Grok 4.7 (xhigh)",
-      "coding_score": 25.7575757575758
+      "model": "GPT-6.1 Terra (non-reasoning)",
+      "coding_score": 26.2626262626263
     },
     {
       "model": "MiniMax-M3.1-Flash",
       "coding_score": 25.7575757575758
-    },
-    {
-      "model": "Qwen3.8-Flash-Next",
-      "coding_score": 25.2525252525253
-    },
-    {
-      "model": "Gemma 4 26B A4B (non-reasoning)",
-      "coding_score": 25
-    },
-    {
-      "model": "ERNIE 5.0 Thinking Preview",
-      "coding_score": 25
     },
     {
       "model": "Grok 4.7 (high)",
@@ -2806,76 +2984,40 @@
       "coding_score": 24.747474747474698
     },
     {
-      "model": "Nova 2.0 Pro Preview (medium)",
+      "model": "Grok 4.7 (xhigh)",
       "coding_score": 24.2424242424242
     },
     {
-      "model": "Mistral Large 4 (medium)",
-      "coding_score": 23.2323232323232
-    },
-    {
-      "model": "JoyAI-VL-Preview",
-      "coding_score": 23.2323232323232
+      "model": "Qwen3.8-Flash-Next",
+      "coding_score": 24.2424242424242
     },
     {
       "model": "MiMo-V2.6-Flash",
-      "coding_score": 22.727272727272698
+      "coding_score": 23.737373737373698
     },
     {
       "model": "Claude Haiku 5.5 (high)",
-      "coding_score": 21.7171717171717
+      "coding_score": 22.727272727272698
     },
     {
-      "model": "Qwen3.5 Omni Plus",
-      "coding_score": 21.2121212121212
+      "model": "Mistral Large 4 (medium)",
+      "coding_score": 22.727272727272698
     },
     {
-      "model": "Nemotron Cascade 2 30B A3B",
+      "model": "JoyAI-VL-Preview",
+      "coding_score": 22.727272727272698
+    },
+    {
+      "model": "Qwen4 35B A3B (xhigh)",
       "coding_score": 21.2121212121212
     },
     {
       "model": "Claude Sonnet 5.5 (low)",
-      "coding_score": 20.7070707070707
-    },
-    {
-      "model": "EXAONE 4.5 33B",
-      "coding_score": 20.4545454545455
-    },
-    {
-      "model": "Qwen3.5 9B (non-reasoning)",
-      "coding_score": 18.181818181818198
-    },
-    {
-      "model": "JT-MINI",
-      "coding_score": 18.181818181818198
-    },
-    {
-      "model": "Qwen3.5 4B",
-      "coding_score": 18.181818181818198
-    },
-    {
-      "model": "Nova 2.0 Pro Preview (low)",
-      "coding_score": 17.4242424242424
-    },
-    {
-      "model": "Nova 2.0 Lite (medium)",
-      "coding_score": 17.4242424242424
+      "coding_score": 20.2020202020202
     },
     {
       "model": "Tencent Hy4 Flash",
       "coding_score": 17.171717171717198
-    },
-    {
-      "model": "Nova 2.0 Lite (high)",
-      "coding_score": 16.6666666666667
-    },
-    {
-      "model": "Nova 2.0 Pro Preview (non-reasoning)",
-      "coding_score": 16.6666666666667
-    },
-    {
-      "model": "Cogito v2.1",
-      "coding_score": 16.6666666666667
     },
     {
       "model": "Grok 4.7 (low)",
@@ -2894,20 +3036,12 @@
       "coding_score": 15.151515151515198
     },
     {
-      "model": "Apriel-v1.6-15B-Thinker",
-      "coding_score": 14.3939393939394
-    },
-    {
       "model": "DeepSeek V4 Pro 0813 (max)",
       "coding_score": 14.1414141414141
     },
     {
       "model": "Inkling 2 Small",
-      "coding_score": 13.1313131313131
-    },
-    {
-      "model": "Magistral Medium 1.2",
-      "coding_score": 12.8787878787879
+      "coding_score": 13.6363636363636
     },
     {
       "model": "Claude Haiku 5.5 (low)",
@@ -2922,68 +3056,36 @@
       "coding_score": 12.6262626262626
     },
     {
-      "model": "Nemotron 3 Nano (non-reasoning)",
-      "coding_score": 12.1212121212121
+      "model": "Qwen4 35B A3B (low)",
+      "coding_score": 11.6161616161616
     },
     {
-      "model": "HyperCLOVA X SEED Think (32B)",
-      "coding_score": 12.1212121212121
+      "model": "Solar Mini 4.5",
+      "coding_score": 11.6161616161616
+    },
+    {
+      "model": "Qwen4 35B A3B (high)",
+      "coding_score": 11.1111111111111
     },
     {
       "model": "DeepSeek V4 Flash Vision (max)",
-      "coding_score": 12.1212121212121
-    },
-    {
-      "model": "Gemma 4 12B (non-reasoning)",
-      "coding_score": 11.363636363636399
-    },
-    {
-      "model": "Qwen3.5 4B (non-reasoning)",
-      "coding_score": 11.363636363636399
-    },
-    {
-      "model": "Kimi Linear 48B A3B Instruct",
-      "coding_score": 11.363636363636399
-    },
-    {
-      "model": "Hermes 4 405B",
-      "coding_score": 11.363636363636399
+      "coding_score": 11.1111111111111
     },
     {
       "model": "Qwen3.8 2.4T A95B",
       "coding_score": 11.1111111111111
     },
     {
-      "model": "Mistral Small 4 (non-reasoning)",
-      "coding_score": 10.6060606060606
-    },
-    {
-      "model": "LongCat Flash Lite",
-      "coding_score": 10.6060606060606
-    },
-    {
       "model": "Agnes 2.5 Pro Theta",
-      "coding_score": 10.1010101010101
+      "coding_score": 10.6060606060606
     },
     {
-      "model": "Qwen3 Next 80B A3B (Reasoning)",
-      "coding_score": 9.84848484848485
+      "model": "Gemini Helium (low)",
+      "coding_score": 9.595959595959599
     },
     {
-      "model": "Hermes 4 405B (non-reasoning)",
-      "coding_score": 9.84848484848485
-    },
-    {
-      "model": "INTELLECT-3",
-      "coding_score": 9.09090909090909
-    },
-    {
-      "model": "Qwen3.5 Omni Flash",
-      "coding_score": 8.33333333333333
-    },
-    {
-      "model": "Nemotron 3 Nano Omni 30B A3B",
-      "coding_score": 8.33333333333333
+      "model": "Nanbeige4.3-3B",
+      "coding_score": 9.595959595959599
     },
     {
       "model": "GPT-6 Luna (xhigh)",
@@ -2994,40 +3096,12 @@
       "coding_score": 8.08080808080808
     },
     {
-      "model": "Qwen3 Next 80B A3B Instruct",
-      "coding_score": 7.57575757575758
-    },
-    {
-      "model": "Ring-flash-2.0",
-      "coding_score": 7.57575757575758
-    },
-    {
-      "model": "Gemma 4 E4B (non-reasoning)",
-      "coding_score": 7.57575757575758
-    },
-    {
-      "model": "Nova 2.0 Omni (non-reasoning)",
-      "coding_score": 6.81818181818182
-    },
-    {
-      "model": "Llama 3.1 405B",
-      "coding_score": 6.81818181818182
-    },
-    {
-      "model": "Nova 2.0 Lite (non-reasoning)",
-      "coding_score": 6.81818181818182
-    },
-    {
-      "model": "Nova Premier",
-      "coding_score": 6.81818181818182
+      "model": "Gemini Helium (minimal)",
+      "coding_score": 7.07070707070707
     },
     {
       "model": "Gemini 4 Hydrogen (low)",
       "coding_score": 6.56565656565657
-    },
-    {
-      "model": "ERNIE 4.5 300B A47B",
-      "coding_score": 6.06060606060606
     },
     {
       "model": "DeepSeek V4 Pro 0813 (high)",
@@ -3038,83 +3112,15 @@
       "coding_score": 5.55555555555556
     },
     {
-      "model": "Step3 VL 10B",
-      "coding_score": 5.3030303030303
-    },
-    {
-      "model": "gpt-oss-120b (low)",
-      "coding_score": 5.3030303030303
-    },
-    {
-      "model": "Nova 2.0 Omni (medium)",
-      "coding_score": 4.545454545454549
-    },
-    {
-      "model": "gpt-oss-20b (low)",
-      "coding_score": 4.545454545454549
-    },
-    {
-      "model": "Hermes 4 70B",
-      "coding_score": 4.545454545454549
-    },
-    {
-      "model": "NVIDIA Nemotron Nano 12B v2 VL",
-      "coding_score": 4.545454545454549
-    },
-    {
-      "model": "Magistral Small 1.2",
-      "coding_score": 4.545454545454549
-    },
-    {
       "model": "GPT-6 Luna (high)",
-      "coding_score": 4.545454545454549
-    },
-    {
-      "model": "LFM2.5-8B-A1B",
-      "coding_score": 4.545454545454549
+      "coding_score": 5.05050505050505
     },
     {
       "model": "Gemini 3.1 Pro Preview",
       "coding_score": 4.04040404040404
     },
     {
-      "model": "Qwen3.5 2B (non-reasoning)",
-      "coding_score": 3.78787878787879
-    },
-    {
-      "model": "Qwen3.5 2B",
-      "coding_score": 3.78787878787879
-    },
-    {
-      "model": "Motif-2-12.7B",
-      "coding_score": 3.78787878787879
-    },
-    {
-      "model": "Nova 2.0 Lite (low)",
-      "coding_score": 3.78787878787879
-    },
-    {
-      "model": "Nova 2.0 Omni (low)",
-      "coding_score": 3.78787878787879
-    },
-    {
-      "model": "Qwen3 Omni 30B A3B (Reasoning)",
-      "coding_score": 3.78787878787879
-    },
-    {
-      "model": "Phi-4",
-      "coding_score": 3.78787878787879
-    },
-    {
       "model": "Beam 1.0",
-      "coding_score": 3.03030303030303
-    },
-    {
-      "model": "Llama 3.3 70B",
-      "coding_score": 3.03030303030303
-    },
-    {
-      "model": "Gemma 4 E2B",
       "coding_score": 3.03030303030303
     },
     {
@@ -3122,51 +3128,11 @@
       "coding_score": 2.52525252525253
     },
     {
-      "model": "Solar Open 100B",
-      "coding_score": 2.27272727272727
-    },
-    {
-      "model": "Granite 4.0 H Small",
-      "coding_score": 2.27272727272727
-    },
-    {
-      "model": "Gemma 4 E2B (non-reasoning)",
-      "coding_score": 2.27272727272727
-    },
-    {
-      "model": "Sarvam 30B (high)",
-      "coding_score": 2.27272727272727
-    },
-    {
-      "model": "Jamba 1.7 Large",
-      "coding_score": 2.27272727272727
-    },
-    {
-      "model": "Falcon-H1R-7B",
-      "coding_score": 2.27272727272727
-    },
-    {
-      "model": "Llama Nemotron Ultra",
-      "coding_score": 2.27272727272727
-    },
-    {
       "model": "Mi:dm K 3.0 Pro",
       "coding_score": 2.02020202020202
     },
     {
-      "model": "Qwen3 Omni 30B A3B Instruct",
-      "coding_score": 1.51515151515152
-    },
-    {
-      "model": "Granite 4.0 Micro",
-      "coding_score": 1.51515151515152
-    },
-    {
-      "model": "Nova Micro",
-      "coding_score": 1.51515151515152
-    },
-    {
-      "model": "Sarvam 105B (high)",
+      "model": "Inkling (xhigh)",
       "coding_score": 1.51515151515152
     },
     {
@@ -3182,15 +3148,7 @@
       "coding_score": 1.51515151515152
     },
     {
-      "model": "NVIDIA Nemotron Nano 9B V2",
-      "coding_score": 1.51515151515152
-    },
-    {
       "model": "Gemini 3.5 Flash-Lite",
-      "coding_score": 1.01010101010101
-    },
-    {
-      "model": "Inkling (xhigh)",
       "coding_score": 1.01010101010101
     },
     {
@@ -3210,27 +3168,7 @@
       "coding_score": 1.01010101010101
     },
     {
-      "model": "NVIDIA Nemotron Nano 9B V2 (non-reasoning)",
-      "coding_score": 0.757575757575758
-    },
-    {
-      "model": "Olmo 3 7B Think",
-      "coding_score": 0.757575757575758
-    },
-    {
-      "model": "Tri-21B-Think",
-      "coding_score": 0.757575757575758
-    },
-    {
-      "model": "Llama 3.2 11B (Vision)",
-      "coding_score": 0.757575757575758
-    },
-    {
-      "model": "Jamba Reasoning 3B",
-      "coding_score": 0.757575757575758
-    },
-    {
-      "model": "North Mini Code",
+      "model": "Apodex 1.1",
       "coding_score": 0.505050505050505
     },
     {
@@ -3262,16 +3200,12 @@
       "coding_score": 0.505050505050505
     },
     {
-      "model": "Ring-2.6-1T",
+      "model": "Qwen4 35B A3B (non-reasoning)",
       "coding_score": 0.505050505050505
     },
     {
-      "model": "Gemma 3 270M",
-      "coding_score": 0
-    },
-    {
-      "model": "Apodex 1.1",
-      "coding_score": 0
+      "model": "Ring-2.6-1T",
+      "coding_score": 0.505050505050505
     },
     {
       "model": "Granite 4.2 3B",
@@ -3294,11 +3228,11 @@
       "coding_score": 0
     },
     {
-      "model": "Qwen3.5 122B A10B",
+      "model": "North Mini Code",
       "coding_score": 0
     },
     {
-      "model": "Hermes 4 70B (non-reasoning)",
+      "model": "Qwen3.5 122B A10B",
       "coding_score": 0
     },
     {
@@ -3318,51 +3252,11 @@
       "coding_score": 0
     },
     {
-      "model": "Olmo 3.1 32B Think",
-      "coding_score": 0
-    },
-    {
-      "model": "LFM2.5-VL-1.6B",
-      "coding_score": 0
-    },
-    {
-      "model": "Molmo2-8B",
-      "coding_score": 0
-    },
-    {
       "model": "Mistral Small 4",
       "coding_score": 0
     },
     {
-      "model": "Qwen3.5 0.8B (non-reasoning)",
-      "coding_score": 0
-    },
-    {
-      "model": "Ling-3.0-flash-VL",
-      "coding_score": 0
-    },
-    {
-      "model": "MiniCPM-V 4.6 1.3B",
-      "coding_score": 0
-    },
-    {
-      "model": "LFM2.5-1.2B-Instruct",
-      "coding_score": 0
-    },
-    {
-      "model": "Apertus 70B Instruct",
-      "coding_score": 0
-    },
-    {
       "model": "K2 Horizon MoVA 36B A4B",
-      "coding_score": 0
-    },
-    {
-      "model": "Granite 4.0 350M",
-      "coding_score": 0
-    },
-    {
-      "model": "LFM2.5-1.2B-Thinking",
       "coding_score": 0
     },
     {
@@ -3398,10 +3292,6 @@
       "coding_score": 0
     },
     {
-      "model": "MiniCPM5-1B",
-      "coding_score": 0
-    },
-    {
       "model": "Nemotron 3.5 Bolt 74B-A9B",
       "coding_score": 0
     },
@@ -3414,19 +3304,7 @@
       "coding_score": 0
     },
     {
-      "model": "Tiny Aya Global",
-      "coding_score": 0
-    },
-    {
       "model": "A.X-K2",
-      "coding_score": 0
-    },
-    {
-      "model": "Exaone 4.0 1.2B (non-reasoning)",
-      "coding_score": 0
-    },
-    {
-      "model": "Apertus 8B Instruct",
       "coding_score": 0
     },
     {
@@ -3434,15 +3312,7 @@
       "coding_score": 0
     },
     {
-      "model": "Olmo 3 7B",
-      "coding_score": 0
-    },
-    {
       "model": "Llama 4 Maverick",
-      "coding_score": 0
-    },
-    {
-      "model": "Olmo 3.1 32B Instruct",
       "coding_score": 0
     },
     {
@@ -3458,35 +3328,11 @@
       "coding_score": 0
     },
     {
-      "model": "Phi-4 Mini",
-      "coding_score": 0
-    },
-    {
-      "model": "Granite 4.0 H 350M",
-      "coding_score": 0
-    },
-    {
-      "model": "Qwen3.5 0.8B",
-      "coding_score": 0
-    },
-    {
-      "model": "NVIDIA Nemotron Nano 12B v2 VL (non-reasoning)",
-      "coding_score": 0
-    },
-    {
       "model": "Llama 4 Scout",
       "coding_score": 0
     },
     {
       "model": "Granite 4.2 8B",
-      "coding_score": 0
-    },
-    {
-      "model": "Molmo 7B-D",
-      "coding_score": 0
-    },
-    {
-      "model": "Jamba 1.7 Mini",
       "coding_score": 0
     },
     {
@@ -3502,23 +3348,7 @@
       "coding_score": 0
     },
     {
-      "model": "MiniCPM5-1B (non-reasoning)",
-      "coding_score": 0
-    },
-    {
-      "model": "Exaone 4.0 1.2B",
-      "coding_score": 0
-    },
-    {
       "model": "Gemma 4 E4B",
-      "coding_score": 0
-    },
-    {
-      "model": "Granite 4.0 H 1B",
-      "coding_score": 0
-    },
-    {
-      "model": "Reka Flash 3",
       "coding_score": 0
     },
     {
@@ -3531,10 +3361,6 @@
     },
     {
       "model": "gpt-oss-120b (high)",
-      "coding_score": 0
-    },
-    {
-      "model": "LFM2 24B A2B",
       "coding_score": 0
     },
     {
@@ -3549,739 +3375,739 @@
   "speed_tokens_per_sec": [
     {
       "model": "Celeris-1",
-      "speed_tps": 776.918842162563
-    },
-    {
-      "model": "Mistral 5 Nano (max)",
-      "speed_tps": 365.445409696308
+      "speed_tps": 771.829116476981
     },
     {
       "model": "Beam 1.0",
-      "speed_tps": 363.670994893233
+      "speed_tps": 365.92036161664
     },
     {
       "model": "Nemotron 3.5 Super VL",
-      "speed_tps": 358.86321565036
+      "speed_tps": 358.48480237544
+    },
+    {
+      "model": "Mistral 5 Nano (max)",
+      "speed_tps": 353.15748262653
     },
     {
       "model": "Mercury 2.5",
-      "speed_tps": 340.341858287139
+      "speed_tps": 339.345945526485
     },
     {
       "model": "Amazon Ergo",
-      "speed_tps": 337.7687779707
+      "speed_tps": 337.227433285831
     },
     {
       "model": "Gemini 3.5 Flash-Lite",
-      "speed_tps": 323.124619951318
+      "speed_tps": 322.943655881039
     },
     {
       "model": "LFM3-VL-2B",
-      "speed_tps": 317.423325221204
+      "speed_tps": 317.78089927054
     },
     {
       "model": "Nemotron 3.5 Lightning",
-      "speed_tps": 315.4072443159385
+      "speed_tps": 314.2634146552505
     },
     {
       "model": "LFM3-1.7B",
-      "speed_tps": 293.402031002507
-    },
-    {
-      "model": "Gemini Helium (medium)",
-      "speed_tps": 265.510438025695
-    },
-    {
-      "model": "Gemini Helium (high)",
-      "speed_tps": 263.112612784476
-    },
-    {
-      "model": "Gemini Helium (xhigh)",
-      "speed_tps": 261.761442388331
+      "speed_tps": 293.102658699831
     },
     {
       "model": "Claude Haiku 5.5 (max)",
-      "speed_tps": 258.980020157169
+      "speed_tps": 257.67912660563
+    },
+    {
+      "model": "Gemini Helium (xhigh)",
+      "speed_tps": 255.642590956287
+    },
+    {
+      "model": "Gemini Helium (medium)",
+      "speed_tps": 255.21640506696
+    },
+    {
+      "model": "Gemini Helium (high)",
+      "speed_tps": 253.497644920542
     },
     {
       "model": "Muse Ember 1.1 (max)",
-      "speed_tps": 244.025853317416
+      "speed_tps": 244.94867580524
     },
     {
       "model": "gpt-oss-120b (high)",
-      "speed_tps": 243.737196839855
-    },
-    {
-      "model": "Gemini Helium (minimal)",
-      "speed_tps": 243.596266902461
+      "speed_tps": 242.729908005249
     },
     {
       "model": "Claude Haiku 5.5 (xhigh)",
-      "speed_tps": 240.336192486239
+      "speed_tps": 239.71460075928
+    },
+    {
+      "model": "Gemini Helium (minimal)",
+      "speed_tps": 239.535073030133
     },
     {
       "model": "DeepSeek V4.1 Flash 1214 (max)",
-      "speed_tps": 234.209493457255
-    },
-    {
-      "model": "Claude Haiku 5.5 (high)",
-      "speed_tps": 232.476448658364
-    },
-    {
-      "model": "Claude Haiku 5.5 (medium)",
-      "speed_tps": 231.19168839166
-    },
-    {
-      "model": "Gemini Helium (low)",
-      "speed_tps": 228.376073197835
-    },
-    {
-      "model": "Nova Micro",
-      "speed_tps": 227.523069938313
-    },
-    {
-      "model": "Claude Haiku 5.5 (low)",
-      "speed_tps": 225.909060675054
-    },
-    {
-      "model": "Mistral 5 Flash (max)",
-      "speed_tps": 220.886865584926
-    },
-    {
-      "model": "Solar Mini 4.5",
-      "speed_tps": 217.278228440532
-    },
-    {
-      "model": "North Mini Code",
-      "speed_tps": 214.392939894848
+      "speed_tps": 233.114561144656
     },
     {
       "model": "Sarvam 105B (high)",
-      "speed_tps": 208.76362136459
+      "speed_tps": 231.731422048094
+    },
+    {
+      "model": "Claude Haiku 5.5 (high)",
+      "speed_tps": 230.946460272584
+    },
+    {
+      "model": "Claude Haiku 5.5 (medium)",
+      "speed_tps": 229.848888684819
+    },
+    {
+      "model": "Nova Micro",
+      "speed_tps": 229.201812514475
+    },
+    {
+      "model": "Claude Haiku 5.5 (low)",
+      "speed_tps": 225.094344999559
+    },
+    {
+      "model": "Gemini Helium (low)",
+      "speed_tps": 224.163332296283
+    },
+    {
+      "model": "Solar Mini 4.5",
+      "speed_tps": 219.940822298513
+    },
+    {
+      "model": "Mistral 5 Flash (max)",
+      "speed_tps": 213.495217543574
+    },
+    {
+      "model": "North Mini Code",
+      "speed_tps": 213.211327965333
     },
     {
       "model": "DeepSeek V4 Flash Vision (max)",
-      "speed_tps": 208.321036277201
+      "speed_tps": 206.638486445754
     },
     {
       "model": "gpt-oss-120b (low)",
-      "speed_tps": 206.74380902813851
+      "speed_tps": 205.52760095298152
     },
     {
       "model": "gpt-oss-20b (low)",
-      "speed_tps": 199.84241139953
+      "speed_tps": 200.863081015999
     },
     {
       "model": "Gemini 4 Hydrogen (xhigh)",
-      "speed_tps": 191.452334981225
+      "speed_tps": 195.608995801939
     },
     {
       "model": "Nemotron 3 Nano",
-      "speed_tps": 187.00300944231
+      "speed_tps": 187.2223664262715
     },
     {
       "model": "gpt-oss-20b (high)",
-      "speed_tps": 182.536324870228
-    },
-    {
-      "model": "Nemotron 3 Nano (non-reasoning)",
-      "speed_tps": 179.269436268376
+      "speed_tps": 182.603949638799
     },
     {
       "model": "Gemini 4 Hydrogen (medium)",
-      "speed_tps": 178.045323839892
+      "speed_tps": 178.587938835981
+    },
+    {
+      "model": "Nemotron 3 Nano (non-reasoning)",
+      "speed_tps": 178.024941603914
     },
     {
       "model": "Gemini 4 Hydrogen (high)",
-      "speed_tps": 176.043833819809
-    },
-    {
-      "model": "Gemini 4 Hydrogen (low)",
-      "speed_tps": 175.002498720408
-    },
-    {
-      "model": "Ling 3.0 Tiny",
-      "speed_tps": 174.636622798999
+      "speed_tps": 176.588810478241
     },
     {
       "model": "Muse Spark Open (xhigh)",
-      "speed_tps": 174.121731550864
+      "speed_tps": 176.537756034489
+    },
+    {
+      "model": "Gemini 4 Hydrogen (low)",
+      "speed_tps": 175.546986090222
+    },
+    {
+      "model": "Ling 3.0 Tiny",
+      "speed_tps": 171.02959950986
     },
     {
       "model": "Command A+",
-      "speed_tps": 165.303759279484
-    },
-    {
-      "model": "K2 Horizon 375B A23B",
-      "speed_tps": 159.560251948166
+      "speed_tps": 168.605650631656
     },
     {
       "model": "NVIDIA Nemotron Nano 9B V2 (non-reasoning)",
-      "speed_tps": 157.003008345167
+      "speed_tps": 156.811370582531
     },
     {
       "model": "Nemotron 3 Ultra",
-      "speed_tps": 155.02066398384449
+      "speed_tps": 153.903573797675
+    },
+    {
+      "model": "K2 Horizon 375B A23B",
+      "speed_tps": 152.805197669763
     },
     {
       "model": "ERNIE 5.5 Flash Preview",
-      "speed_tps": 148.959711647524
-    },
-    {
-      "model": "NVIDIA Nemotron Nano 9B V2",
-      "speed_tps": 148.921306187957
+      "speed_tps": 151.041821711817
     },
     {
       "model": "Ministral 3 3B",
-      "speed_tps": 148.757119700429
+      "speed_tps": 150.668998774994
+    },
+    {
+      "model": "NVIDIA Nemotron Nano 9B V2",
+      "speed_tps": 149.697811477077
     },
     {
       "model": "Claude Sonnet 5.5 (max)",
-      "speed_tps": 148.374168405281
+      "speed_tps": 148.933564199028
     },
     {
       "model": "Reka Flash 3",
-      "speed_tps": 145.810309527645
-    },
-    {
-      "model": "Claude Sonnet 5.5 (high)",
-      "speed_tps": 145.58168538312
+      "speed_tps": 145.404147427985
     },
     {
       "model": "Mistral Small 4",
-      "speed_tps": 145.198818285548
+      "speed_tps": 144.799131268378
     },
     {
-      "model": "GPT-5.5 Instant (June 2026)",
-      "speed_tps": 141.904457685182
-    },
-    {
-      "model": "GPT-6 Luna (max)",
-      "speed_tps": 141.602453501429
-    },
-    {
-      "model": "MiniMax-M3.1-Flash",
-      "speed_tps": 141.264277140573
-    },
-    {
-      "model": "Claude Sonnet 5.5 (medium)",
-      "speed_tps": 140.532757837065
-    },
-    {
-      "model": "Claude Sonnet 5.5 (xhigh)",
-      "speed_tps": 140.14710180236
+      "model": "Claude Sonnet 5.5 (high)",
+      "speed_tps": 143.94703450039
     },
     {
       "model": "Agnes 2.5 Pro Theta",
-      "speed_tps": 137.6700480495
+      "speed_tps": 142.268468101851
+    },
+    {
+      "model": "GPT-6 Luna (max)",
+      "speed_tps": 141.042274826197
+    },
+    {
+      "model": "GPT-5.5 Instant (June 2026)",
+      "speed_tps": 140.542948192955
+    },
+    {
+      "model": "MiniMax-M3.1-Flash",
+      "speed_tps": 140.357459747294
+    },
+    {
+      "model": "Claude Sonnet 5.5 (xhigh)",
+      "speed_tps": 139.44947267782
+    },
+    {
+      "model": "Claude Sonnet 5.5 (medium)",
+      "speed_tps": 138.828800999198
     },
     {
       "model": "Step 5",
-      "speed_tps": 136.461190055605
+      "speed_tps": 138.12897218534
     },
     {
       "model": "Mistral Medium 3.5",
-      "speed_tps": 136.12510226813
-    },
-    {
-      "model": "Solar Pro 4",
-      "speed_tps": 135.414874516366
-    },
-    {
-      "model": "Apodex 1.1",
-      "speed_tps": 135.180741243756
-    },
-    {
-      "model": "Claude Sonnet 5.5 (low)",
-      "speed_tps": 133.880724044169
-    },
-    {
-      "model": "Quasar 1.2 358B (max)",
-      "speed_tps": 133.347588601293
-    },
-    {
-      "model": "Inkling 2 Small",
-      "speed_tps": 132.784903103049
+      "speed_tps": 135.773707271593
     },
     {
       "model": "Qwen3 Next 80B A3B Instruct",
-      "speed_tps": 131.768235437845
+      "speed_tps": 134.775636428236
+    },
+    {
+      "model": "Apodex 1.1",
+      "speed_tps": 133.78788421005
+    },
+    {
+      "model": "Quasar 1.2 358B (max)",
+      "speed_tps": 133.663368172911
+    },
+    {
+      "model": "Inkling 2 Small",
+      "speed_tps": 133.577089829753
+    },
+    {
+      "model": "Solar Pro 4",
+      "speed_tps": 133.298893160328
+    },
+    {
+      "model": "Claude Sonnet 5.5 (low)",
+      "speed_tps": 132.868633112715
     },
     {
       "model": "Nova 2.0 Lite (low)",
-      "speed_tps": 129.792391993445
+      "speed_tps": 129.828145132549
     },
     {
       "model": "Tiny Aya Global",
-      "speed_tps": 128.07261028369
+      "speed_tps": 127.764294904209
     },
     {
       "model": "Mistral Small 4 (non-reasoning)",
-      "speed_tps": 127.939081965523
-    },
-    {
-      "model": "GPT-6 Luna (high)",
-      "speed_tps": 126.680612803965
-    },
-    {
-      "model": "Inkling (xhigh)",
-      "speed_tps": 126.679009295845
-    },
-    {
-      "model": "Gemini 4 Neon (xhigh)",
-      "speed_tps": 126.535631997526
+      "speed_tps": 126.909838363628
     },
     {
       "model": "Nova 2.0 Lite (high)",
-      "speed_tps": 125.711015700689
+      "speed_tps": 126.896789923955
     },
     {
-      "model": "Llama 4 Maverick",
-      "speed_tps": 125.317613511897
+      "model": "GPT-6 Luna (high)",
+      "speed_tps": 126.381165903012
     },
     {
-      "model": "GPT-6 Luna (xhigh)",
-      "speed_tps": 124.905154689241
+      "model": "Gemini 4 Neon (xhigh)",
+      "speed_tps": 125.827194763858
     },
     {
-      "model": "Gemini 4 Neon (medium)",
-      "speed_tps": 124.461921885011
-    },
-    {
-      "model": "Qwen3.5 9B (non-reasoning)",
-      "speed_tps": 124.402616457955
-    },
-    {
-      "model": "Muse Wonder (high)",
-      "speed_tps": 124.380198366907
-    },
-    {
-      "model": "Gemini 4 Neon (low)",
-      "speed_tps": 124.252921191537
+      "model": "Inkling (xhigh)",
+      "speed_tps": 124.995481542171
     },
     {
       "model": "Nova 2.0 Lite (medium)",
-      "speed_tps": 124.208247985048
+      "speed_tps": 124.858522985565
     },
     {
-      "model": "Gemini 4 Neon (high)",
-      "speed_tps": 123.181261161167
+      "model": "Qwen3.5 9B (non-reasoning)",
+      "speed_tps": 124.763435094764
+    },
+    {
+      "model": "GPT-6 Luna (xhigh)",
+      "speed_tps": 124.482734770335
+    },
+    {
+      "model": "Llama 4 Maverick",
+      "speed_tps": 124.13023918711
+    },
+    {
+      "model": "Muse Wonder (high)",
+      "speed_tps": 123.390319309185
+    },
+    {
+      "model": "Gemini 4 Neon (low)",
+      "speed_tps": 122.6501218739
+    },
+    {
+      "model": "Gemini 4 Neon (medium)",
+      "speed_tps": 122.034000806153
     },
     {
       "model": "Muse Wonder (max)",
-      "speed_tps": 122.556186850915
+      "speed_tps": 121.486022566362
+    },
+    {
+      "model": "Gemini 4 Neon (high)",
+      "speed_tps": 121.161625956325
     },
     {
       "model": "NVIDIA Nemotron Nano 12B v2 VL (non-reasoning)",
-      "speed_tps": 119.821075309326
+      "speed_tps": 120.416262764699
     },
     {
       "model": "Gemma 4 26B A4B",
-      "speed_tps": 119.780024809776
-    },
-    {
-      "model": "Gemini 3.1 Pro Preview",
-      "speed_tps": 118.627943563265
+      "speed_tps": 119.429862205405
     },
     {
       "model": "Tencent Hy4 Flash",
-      "speed_tps": 118.324261193035
+      "speed_tps": 117.993158796105
     },
     {
-      "model": "GPT-6 Luna (medium)",
-      "speed_tps": 117.522433685095
-    },
-    {
-      "model": "Nova 2.0 Lite (non-reasoning)",
-      "speed_tps": 116.89055105059
+      "model": "Gemini 3.1 Pro Preview",
+      "speed_tps": 117.657504589087
     },
     {
       "model": "Claude Opus 5.5 (max)",
-      "speed_tps": 116.294670543968
+      "speed_tps": 116.79550778604
+    },
+    {
+      "model": "Nova 2.0 Lite (non-reasoning)",
+      "speed_tps": 116.768888371193
+    },
+    {
+      "model": "GPT-6 Luna (medium)",
+      "speed_tps": 116.722525894175
     },
     {
       "model": "GPT-6 Luna (low)",
-      "speed_tps": 116.26842545241
+      "speed_tps": 115.56923123054
     },
     {
       "model": "Qwen3.5 122B A10B",
-      "speed_tps": 110.906961761919
+      "speed_tps": 111.007637518766
     },
     {
       "model": "Claude Opus 5.5 (xhigh)",
-      "speed_tps": 110.444955347787
+      "speed_tps": 110.709780332148
     },
     {
       "model": "Claude Fable 5.2 (medium)",
-      "speed_tps": 110.432571752907
+      "speed_tps": 109.619351426082
     },
     {
       "model": "Claude Fable 5.2 (low)",
-      "speed_tps": 109.758607514129
+      "speed_tps": 109.386825232945
     },
     {
       "model": "Claude Fable 5.2 (xhigh)",
-      "speed_tps": 109.407611189895
+      "speed_tps": 109.244153744774
     },
     {
       "model": "Claude Fable 5.2 (high)",
-      "speed_tps": 109.264042172123
-    },
-    {
-      "model": "Claude Opus 5.5 (medium)",
-      "speed_tps": 108.4005924401
-    },
-    {
-      "model": "Claude Opus 5.5 (low)",
-      "speed_tps": 108.183674254768
+      "speed_tps": 108.941485507255
     },
     {
       "model": "Claude Fable 5.2 (max)",
-      "speed_tps": 108.10040492917
+      "speed_tps": 108.486963669103
     },
     {
-      "model": "Mistral Large 4 (medium)",
-      "speed_tps": 108.086500637114
+      "model": "Claude Opus 5.5 (medium)",
+      "speed_tps": 108.022314681976
     },
     {
       "model": "Claude Opus 5.5 (high)",
-      "speed_tps": 107.672794155306
-    },
-    {
-      "model": "Qwen3.5 122B A10B (non-reasoning)",
-      "speed_tps": 107.00503594721
+      "speed_tps": 107.982140839661
     },
     {
       "model": "Mistral Large 4 (high)",
-      "speed_tps": 106.322432863738
+      "speed_tps": 107.948045981984
+    },
+    {
+      "model": "Mistral Large 4 (medium)",
+      "speed_tps": 107.841351902947
+    },
+    {
+      "model": "Claude Opus 5.5 (low)",
+      "speed_tps": 107.829601396722
+    },
+    {
+      "model": "Qwen3.5 122B A10B (non-reasoning)",
+      "speed_tps": 105.647898827412
     },
     {
       "model": "Nova 2.0 Pro Preview (non-reasoning)",
-      "speed_tps": 105.049014825599
+      "speed_tps": 104.831825826598
     },
     {
       "model": "GPT-6 Luna (non-reasoning)",
-      "speed_tps": 104.719502440738
+      "speed_tps": 103.778736121522
     },
     {
       "model": "Nova 2.0 Pro Preview (medium)",
-      "speed_tps": 99.2838500622052
+      "speed_tps": 98.8380599212567
     },
     {
       "model": "Qwen4 35B A3B (xhigh)",
-      "speed_tps": 98.6381447710966
+      "speed_tps": 98.6865225298154
     },
     {
       "model": "Qwen4 35B A3B (high)",
-      "speed_tps": 98.4204505245818
-    },
-    {
-      "model": "Qwen4 35B A3B (low)",
-      "speed_tps": 97.6791898077233
+      "speed_tps": 98.1590995748338
     },
     {
       "model": "Gemma 4 26B A4B (non-reasoning)",
-      "speed_tps": 97.62224086232155
+      "speed_tps": 97.960287827156
+    },
+    {
+      "model": "Qwen4 35B A3B (low)",
+      "speed_tps": 97.3734678252604
     },
     {
       "model": "Qwen3.5 Omni Plus",
-      "speed_tps": 97.6089454693858
+      "speed_tps": 97.3611970111843
     },
     {
       "model": "Ling 3.2 Flash",
-      "speed_tps": 96.1885179084426
-    },
-    {
-      "model": "Tencent Hy4",
-      "speed_tps": 96.1683512770666
-    },
-    {
-      "model": "GLM-5.4 (max)",
-      "speed_tps": 94.8866780874347
-    },
-    {
-      "model": "Grok 4.7 (high)",
-      "speed_tps": 94.4057344535627
+      "speed_tps": 97.3142599757517
     },
     {
       "model": "Grok 4.7 (xhigh)",
-      "speed_tps": 94.0634452820923
+      "speed_tps": 96.8481120244242
+    },
+    {
+      "model": "Tencent Hy4",
+      "speed_tps": 95.949428526978
+    },
+    {
+      "model": "GLM-5.4 (max)",
+      "speed_tps": 95.4632238184854
+    },
+    {
+      "model": "Grok 4.7 (high)",
+      "speed_tps": 94.8099051354612
     },
     {
       "model": "Grok 4.7 (low)",
-      "speed_tps": 92.8535667399075
-    },
-    {
-      "model": "MiniCPM5-15B-A2.5B",
-      "speed_tps": 91.76595648216
+      "speed_tps": 92.9764103196504
     },
     {
       "model": "Qwen3.8-Flash-Next",
-      "speed_tps": 91.6912579182457
+      "speed_tps": 92.1257108006764
     },
     {
       "model": "Nova 2.0 Pro Preview (low)",
-      "speed_tps": 91.4494478880843
+      "speed_tps": 91.1482375228503
     },
     {
       "model": "Gemini 4 Argon (medium)",
-      "speed_tps": 91.4174046764724
-    },
-    {
-      "model": "Gemini 4 Argon (high)",
-      "speed_tps": 87.7497251469852
+      "speed_tps": 89.5709664671816
     },
     {
       "model": "DeepSeek V4 Pro 0813 (max)",
-      "speed_tps": 87.1911287488549
+      "speed_tps": 88.3350058811579
     },
     {
-      "model": "Qwen4 35B A3B (non-reasoning)",
-      "speed_tps": 87.1320206104238
-    },
-    {
-      "model": "Gemini 4 Carbon (high)",
-      "speed_tps": 87.0969794120795
-    },
-    {
-      "model": "Magistral Small 1.2",
-      "speed_tps": 86.3777797695046
-    },
-    {
-      "model": "Gemini 4 Carbon (medium)",
-      "speed_tps": 86.2573879154214
+      "model": "Gemini 4 Argon (high)",
+      "speed_tps": 87.397222456872
     },
     {
       "model": "DeepSeek V4 Pro 0813 (high)",
-      "speed_tps": 85.7780604594885
+      "speed_tps": 86.9933798636384
+    },
+    {
+      "model": "Qwen4 35B A3B (non-reasoning)",
+      "speed_tps": 86.5622978909554
+    },
+    {
+      "model": "Gemini 4 Carbon (high)",
+      "speed_tps": 86.2949581025735
+    },
+    {
+      "model": "Magistral Small 1.2",
+      "speed_tps": 86.2522878754971
+    },
+    {
+      "model": "Gemini 4 Carbon (medium)",
+      "speed_tps": 85.498816294779
     },
     {
       "model": "DeepSeek V4 Pro 0813 (non-reasoning)",
-      "speed_tps": 85.6994717898771
+      "speed_tps": 85.2497122242483
     },
     {
-      "model": "Kimi K2.7 Code",
-      "speed_tps": 85.0273580933616
-    },
-    {
-      "model": "Qwen4 Max",
-      "speed_tps": 84.9207721537147
+      "model": "MiniCPM5-15B-A2.5B",
+      "speed_tps": 85.2005887359044
     },
     {
       "model": "Qwen3 Omni 30B A3B (Reasoning)",
-      "speed_tps": 84.6757538024576
+      "speed_tps": 85.0097768021291
     },
     {
-      "model": "GLM-5.4 (high)",
-      "speed_tps": 84.5264809150288
+      "model": "Kimi K2.7 Code",
+      "speed_tps": 84.5996133494193
+    },
+    {
+      "model": "Qwen4 Max",
+      "speed_tps": 84.3708626874897
     },
     {
       "model": "Ministral 3 8B",
-      "speed_tps": 81.8134046889954
+      "speed_tps": 84.2263226406419
+    },
+    {
+      "model": "GLM-5.4 (high)",
+      "speed_tps": 84.1489167219402
     },
     {
       "model": "GPT-5.3 Codex (xhigh)",
-      "speed_tps": 81.5408874484266
-    },
-    {
-      "model": "MiniMax-M4 (max)",
-      "speed_tps": 80.2727844866132
-    },
-    {
-      "model": "MiniMax-M4 (xhigh)",
-      "speed_tps": 79.712628019833
+      "speed_tps": 81.938271503055
     },
     {
       "model": "Inkling 2 Mini",
-      "speed_tps": 79.5486657135093
+      "speed_tps": 80.556380436579
     },
     {
-      "model": "Llama 4 Scout",
-      "speed_tps": 78.3065335346113
+      "model": "MiniMax-M4 (max)",
+      "speed_tps": 79.7611773684462
+    },
+    {
+      "model": "MiniMax-M4 (xhigh)",
+      "speed_tps": 79.2547276003908
     },
     {
       "model": "MiniMax-M4 (high)",
-      "speed_tps": 78.0565500011647
-    },
-    {
-      "model": "MiniMax-M4 (low)",
-      "speed_tps": 78.0190999185993
-    },
-    {
-      "model": "Qwen3 Omni 30B A3B Instruct",
-      "speed_tps": 77.9676617335275
+      "speed_tps": 78.4679095491525
     },
     {
       "model": "MiniMax-M4 (medium)",
-      "speed_tps": 77.8136653447759
+      "speed_tps": 78.0914914545287
     },
     {
-      "model": "Qwen3.5 9B",
-      "speed_tps": 77.60525726254285
+      "model": "MiniMax-M4 (low)",
+      "speed_tps": 77.8719665751048
+    },
+    {
+      "model": "Qwen3 Omni 30B A3B Instruct",
+      "speed_tps": 77.6530009808951
     },
     {
       "model": "GLM-5.4 (low)",
-      "speed_tps": 77.0360795750813
+      "speed_tps": 76.4433449050574
+    },
+    {
+      "model": "Llama 4 Scout",
+      "speed_tps": 76.31797940033286
     },
     {
       "model": "Gemma 4 31B (non-reasoning)",
-      "speed_tps": 75.9897397464066
+      "speed_tps": 76.1998672999451
+    },
+    {
+      "model": "Qwen3.5 9B",
+      "speed_tps": 75.6753393642262
     },
     {
       "model": "Gemini 4 Carbon (low)",
-      "speed_tps": 73.6915471151731
+      "speed_tps": 74.2813754754023
     },
     {
       "model": "Llama 3.3 70B",
-      "speed_tps": 72.7578080796396
+      "speed_tps": 72.1683205920717
     },
     {
       "model": "Ministral 3 14B",
-      "speed_tps": 66.7091889839509
-    },
-    {
-      "model": "GPT-6.2 Sol (high)",
-      "speed_tps": 62.7729695021848
+      "speed_tps": 65.0980041568076
     },
     {
       "model": "GPT-6.2 Sol (max)",
-      "speed_tps": 62.7211827620688
+      "speed_tps": 63.2208233615121
+    },
+    {
+      "model": "GPT-6.2 Sol (high)",
+      "speed_tps": 62.7848272516639
     },
     {
       "model": "GPT-6.2 Sol (xhigh)",
-      "speed_tps": 61.9532791111226
+      "speed_tps": 62.5273950331266
     },
     {
       "model": "GLM-5.3-Flash (max)",
-      "speed_tps": 61.9075807979102
+      "speed_tps": 62.017010140798
     },
     {
       "model": "GPT-6.2 Sol (medium)",
-      "speed_tps": 61.7030231961365
+      "speed_tps": 61.7204346922183
     },
     {
       "model": "GPT-6.2 Sol (low)",
-      "speed_tps": 57.0617627703372
+      "speed_tps": 57.2744067286107
     },
     {
       "model": "Qwen3.7 Plus",
-      "speed_tps": 56.3999743761891
+      "speed_tps": 56.1904450944217
     },
     {
       "model": "LongCat 2.0",
-      "speed_tps": 55.816787909185
+      "speed_tps": 56.116419753936
     },
     {
       "model": "GPT-6.3 Astra (high)",
-      "speed_tps": 55.4393398415708
-    },
-    {
-      "model": "GPT-6.3 Astra (xhigh)",
-      "speed_tps": 54.8295397693608
+      "speed_tps": 55.6825837966963
     },
     {
       "model": "GPT-6.3 Astra (persistent)",
-      "speed_tps": 54.7743267719514
+      "speed_tps": 55.1656420943624
+    },
+    {
+      "model": "GPT-6.3 Astra (xhigh)",
+      "speed_tps": 54.8306074426187
     },
     {
       "model": "Qwen3 Coder Next",
-      "speed_tps": 54.50455493130485
+      "speed_tps": 54.548054645897594
     },
     {
       "model": "GPT-6.3 Astra (medium)",
-      "speed_tps": 54.0805575006339
+      "speed_tps": 53.8781549490746
     },
     {
       "model": "GPT-6.3 Astra (max)",
-      "speed_tps": 53.5628687750979
-    },
-    {
-      "model": "GPT-6.1 Terra (non-reasoning)",
-      "speed_tps": 52.2298356276764
+      "speed_tps": 53.8289383559399
     },
     {
       "model": "GPT-6.3 Astra (low)",
-      "speed_tps": 51.783902606924
+      "speed_tps": 51.8773918450781
+    },
+    {
+      "model": "GPT-6.1 Terra (non-reasoning)",
+      "speed_tps": 51.6918286943827
     },
     {
       "model": "GPT-6.1 Terra (high)",
-      "speed_tps": 51.6376615009541
-    },
-    {
-      "model": "GPT-6.1 Terra (low)",
-      "speed_tps": 50.4459051512091
+      "speed_tps": 51.4311061662683
     },
     {
       "model": "GPT-6.1 Terra (max)",
-      "speed_tps": 50.0788876182234
+      "speed_tps": 50.205691658107
+    },
+    {
+      "model": "GPT-6.1 Terra (low)",
+      "speed_tps": 50.0938393764806
     },
     {
       "model": "GPT-6.1 Terra (xhigh)",
-      "speed_tps": 48.7644061236817
+      "speed_tps": 49.1847589145797
     },
     {
       "model": "GPT-6.1 Terra (medium)",
-      "speed_tps": 48.3790392351883
+      "speed_tps": 48.2514125055851
     },
     {
       "model": "MiMo-V2.6-Pro",
-      "speed_tps": 46.5817018704395
-    },
-    {
-      "model": "Qwen3.5 397B A17B",
-      "speed_tps": 45.497260654923
+      "speed_tps": 46.434450762449
     },
     {
       "model": "Granite 4.2 8B",
-      "speed_tps": 43.6726185240469
+      "speed_tps": 45.9082147756087
+    },
+    {
+      "model": "Qwen3.5 397B A17B",
+      "speed_tps": 45.4621746030053
     },
     {
       "model": "Qwen3.8 2.4T A95B",
-      "speed_tps": 42.911539045012
+      "speed_tps": 42.5588993490644
     },
     {
       "model": "Qwen3.5 397B A17B (non-reasoning)",
-      "speed_tps": 41.5915759514825
+      "speed_tps": 41.1620972051003
     },
     {
       "model": "MiMo-V2.6-Flash",
-      "speed_tps": 39.4296518035285
+      "speed_tps": 39.4245019199934
     },
     {
       "model": "Phi-4",
-      "speed_tps": 38.5137506031007
+      "speed_tps": 38.5798705681603
     },
     {
       "model": "Kimi K3.1 Pro",
-      "speed_tps": 35.5871974396594
+      "speed_tps": 35.4090056269642
     },
     {
       "model": "Kimi K3.1 Pro (high)",
-      "speed_tps": 35.3696682109007
+      "speed_tps": 35.1169649560024
     },
     {
       "model": "Gemma 4 31B",
-      "speed_tps": 34.9616344243161
+      "speed_tps": 35.0015500465271
     },
     {
       "model": "Hermes 4 405B",
-      "speed_tps": 34.5547111675183
+      "speed_tps": 34.4979221254248
     },
     {
       "model": "Hermes 4 405B (non-reasoning)",
-      "speed_tps": 31.2934174949477
+      "speed_tps": 31.3232490364693
     },
     {
       "model": "Qwen3.5 Omni Flash",
-      "speed_tps": 23.1778501562769
+      "speed_tps": 23.0359080751388
     },
     {
       "model": "Phi-4 Multimodal",
-      "speed_tps": 20.5621125145746
+      "speed_tps": 20.5226299507944
     },
     {
       "model": "Phi-4 Mini",
-      "speed_tps": 9.44634099776895
+      "speed_tps": 10.6644378238673
     }
   ],
   "cost_per_task_usd": [
@@ -4655,12 +4481,6 @@
     }
   ],
   "model_meta": {
-    "JT-35B-Flash": {
-      "creator": "China Mobile",
-      "is_reasoning": false,
-      "is_open_weights": false,
-      "deprecated": false
-    },
     "MiniMax-M4 (max)": {
       "creator": "MiniMax",
       "is_reasoning": true,
@@ -4673,20 +4493,8 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "Nova 2.0 Omni (medium)": {
-      "creator": "Amazon",
-      "is_reasoning": true,
-      "is_open_weights": false,
-      "deprecated": false
-    },
     "Qwen3.5 122B A10B (non-reasoning)": {
       "creator": "Alibaba",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Gemma 4 12B (non-reasoning)": {
-      "creator": "Google",
       "is_reasoning": false,
       "is_open_weights": true,
       "deprecated": false
@@ -4695,12 +4503,6 @@
       "creator": "Anthropic",
       "is_reasoning": true,
       "is_open_weights": false,
-      "deprecated": false
-    },
-    "Gemma 3 270M": {
-      "creator": "Google",
-      "is_reasoning": false,
-      "is_open_weights": true,
       "deprecated": false
     },
     "Apodex 1.1": {
@@ -4713,12 +4515,6 @@
       "creator": "Google",
       "is_reasoning": true,
       "is_open_weights": false,
-      "deprecated": false
-    },
-    "Qwen3.5 2B (non-reasoning)": {
-      "creator": "Alibaba",
-      "is_reasoning": false,
-      "is_open_weights": true,
       "deprecated": false
     },
     "Gemini 4 Neon (low)": {
@@ -4823,12 +4619,6 @@
       "is_open_weights": true,
       "deprecated": false
     },
-    "o3": {
-      "creator": "OpenAI",
-      "is_reasoning": true,
-      "is_open_weights": false,
-      "deprecated": false
-    },
     "Step 5": {
       "creator": "StepFun",
       "is_reasoning": true,
@@ -4877,18 +4667,6 @@
       "is_open_weights": true,
       "deprecated": false
     },
-    "Nova 2.0 Omni (non-reasoning)": {
-      "creator": "Amazon",
-      "is_reasoning": false,
-      "is_open_weights": false,
-      "deprecated": false
-    },
-    "Granite 4.0 Micro": {
-      "creator": "IBM",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Claude Haiku 5.5 (high)": {
       "creator": "Anthropic",
       "is_reasoning": true,
@@ -4910,12 +4688,6 @@
     "Qwen3.5 122B A10B": {
       "creator": "Alibaba",
       "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Hermes 4 70B (non-reasoning)": {
-      "creator": "Nous Research",
-      "is_reasoning": false,
       "is_open_weights": true,
       "deprecated": false
     },
@@ -5033,12 +4805,6 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "Qwen3.5 4B (non-reasoning)": {
-      "creator": "Alibaba",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Qwen3.5 397B A17B (non-reasoning)": {
       "creator": "Alibaba",
       "is_reasoning": false,
@@ -5047,18 +4813,6 @@
     },
     "K2 Horizon 3.7B": {
       "creator": "Institute of Foundation Models",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Olmo 3 7B Think": {
-      "creator": "Allen Institute for AI",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "HyperCLOVA X SEED Think (32B)": {
-      "creator": "Naver",
       "is_reasoning": true,
       "is_open_weights": true,
       "deprecated": false
@@ -5087,12 +4841,6 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "INTELLECT-3": {
-      "creator": "Prime Intellect",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "gpt-oss-20b (high)": {
       "creator": "OpenAI",
       "is_reasoning": true,
@@ -5105,28 +4853,10 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "Olmo 3.1 32B Think": {
-      "creator": "Allen Institute for AI",
+    "Nex N3-Flash-Preview (max)": {
+      "creator": "Shanghai Innovation Institute",
       "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "LFM2.5-VL-1.6B": {
-      "creator": "Liquid AI",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "JT-MINI": {
-      "creator": "China Mobile",
-      "is_reasoning": false,
       "is_open_weights": false,
-      "deprecated": false
-    },
-    "Molmo2-8B": {
-      "creator": "Allen Institute for AI",
-      "is_reasoning": false,
-      "is_open_weights": true,
       "deprecated": false
     },
     "MiniMax-M4 (medium)": {
@@ -5144,12 +4874,6 @@
     "Mistral Small 4": {
       "creator": "Mistral",
       "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Qwen3.5 0.8B (non-reasoning)": {
-      "creator": "Alibaba",
-      "is_reasoning": false,
       "is_open_weights": true,
       "deprecated": false
     },
@@ -5171,18 +4895,6 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "Ling-3.0-flash-VL": {
-      "creator": "InclusionAI",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "MiniCPM-V 4.6 1.3B": {
-      "creator": "OpenBMB",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Claude Opus 5.5 (low)": {
       "creator": "Anthropic",
       "is_reasoning": true,
@@ -5201,24 +4913,6 @@
       "is_open_weights": true,
       "deprecated": false
     },
-    "Llama 3.1 405B": {
-      "creator": "Meta",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Ring-flash-2.0": {
-      "creator": "InclusionAI",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "LFM2.5-1.2B-Instruct": {
-      "creator": "Liquid AI",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Gemini 4 Argon (medium)": {
       "creator": "Google",
       "is_reasoning": true,
@@ -5231,20 +4925,8 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "Apertus 70B Instruct": {
-      "creator": "Swiss AI Initiative",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Nanbeige4.3-33B": {
       "creator": "Nanbeige",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "EXAONE 4.5 33B": {
-      "creator": "LG AI Research",
       "is_reasoning": true,
       "is_open_weights": true,
       "deprecated": false
@@ -5255,21 +4937,9 @@
       "is_open_weights": true,
       "deprecated": false
     },
-    "Gemma 4 E4B (non-reasoning)": {
-      "creator": "Google",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "K2 Horizon MoVA 36B A4B": {
       "creator": "Institute of Foundation Models",
       "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Granite 4.0 350M": {
-      "creator": "IBM",
-      "is_reasoning": false,
       "is_open_weights": true,
       "deprecated": false
     },
@@ -5285,28 +4955,10 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "Kimi Linear 48B A3B Instruct": {
-      "creator": "Kimi",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Solar Open 100B": {
-      "creator": "Upstage",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "GPT-5.3 Codex (xhigh)": {
       "creator": "OpenAI",
       "is_reasoning": true,
       "is_open_weights": false,
-      "deprecated": false
-    },
-    "LFM2.5-1.2B-Thinking": {
-      "creator": "Liquid AI",
-      "is_reasoning": true,
-      "is_open_weights": true,
       "deprecated": false
     },
     "Nemotron 3 Ultra": {
@@ -5327,33 +4979,9 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "Qwen3.5 2B": {
-      "creator": "Alibaba",
+    "Nanbeige4.3-3B": {
+      "creator": "Nanbeige",
       "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Tri-21B-Think": {
-      "creator": "Trillion Labs",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Granite 4.0 H Small": {
-      "creator": "IBM",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Llama 3.2 11B (Vision)": {
-      "creator": "Meta",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "LongCat Flash Lite": {
-      "creator": "LongCat",
-      "is_reasoning": false,
       "is_open_weights": true,
       "deprecated": false
     },
@@ -5375,22 +5003,10 @@
       "is_open_weights": true,
       "deprecated": false
     },
-    "Qwen3.5 4B": {
-      "creator": "Alibaba",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Kimi K3.1 Pro": {
       "creator": "Kimi",
       "is_reasoning": true,
       "is_open_weights": true,
-      "deprecated": false
-    },
-    "Motif-2-12.7B": {
-      "creator": "Motif Technologies",
-      "is_reasoning": true,
-      "is_open_weights": false,
       "deprecated": false
     },
     "Ministral 3 3B": {
@@ -5401,12 +5017,6 @@
     },
     "Beam 1.0": {
       "creator": "Reflection",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Hermes 4 70B": {
-      "creator": "Nous Research",
       "is_reasoning": true,
       "is_open_weights": true,
       "deprecated": false
@@ -5425,12 +5035,6 @@
     },
     "Gemma 4 26B A4B": {
       "creator": "Google",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "NVIDIA Nemotron Nano 12B v2 VL": {
-      "creator": "NVIDIA",
       "is_reasoning": true,
       "is_open_weights": true,
       "deprecated": false
@@ -5471,22 +5075,10 @@
       "is_open_weights": true,
       "deprecated": false
     },
-    "Gemma 4 E2B (non-reasoning)": {
-      "creator": "Google",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "GPT-6.3 Astra (high)": {
       "creator": "OpenAI",
       "is_reasoning": true,
       "is_open_weights": false,
-      "deprecated": false
-    },
-    "Sarvam 30B (high)": {
-      "creator": "Sarvam",
-      "is_reasoning": true,
-      "is_open_weights": true,
       "deprecated": false
     },
     "Ling 3.2 Flash": {
@@ -5529,18 +5121,6 @@
       "creator": "Meta",
       "is_reasoning": true,
       "is_open_weights": false,
-      "deprecated": false
-    },
-    "MiniCPM5-1B": {
-      "creator": "OpenBMB",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Jamba 1.7 Large": {
-      "creator": "AI21 Labs",
-      "is_reasoning": false,
-      "is_open_weights": true,
       "deprecated": false
     },
     "Muse Glimmer 1.5 (xhigh)": {
@@ -5603,12 +5183,6 @@
       "is_open_weights": true,
       "deprecated": false
     },
-    "Exaone 4.0 1.2B (non-reasoning)": {
-      "creator": "LG AI Research",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Hermes 4 405B": {
       "creator": "Nous Research",
       "is_reasoning": true,
@@ -5633,34 +5207,16 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "Magistral Medium 1.2": {
-      "creator": "Mistral",
-      "is_reasoning": true,
-      "is_open_weights": false,
-      "deprecated": false
-    },
     "Gemini 4 Hydrogen (low)": {
       "creator": "Google",
       "is_reasoning": true,
       "is_open_weights": false,
       "deprecated": false
     },
-    "Apertus 8B Instruct": {
-      "creator": "Swiss AI Initiative",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "GPT-6.3 Astra (medium)": {
       "creator": "OpenAI",
       "is_reasoning": true,
       "is_open_weights": false,
-      "deprecated": false
-    },
-    "Nemotron 3 Nano Omni 30B A3B": {
-      "creator": "NVIDIA",
-      "is_reasoning": true,
-      "is_open_weights": true,
       "deprecated": false
     },
     "Kimi K2.7 Code": {
@@ -5678,12 +5234,6 @@
     "Qwen3.8 2.4T A95B": {
       "creator": "Alibaba",
       "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Olmo 3 7B": {
-      "creator": "Allen Institute for AI",
-      "is_reasoning": false,
       "is_open_weights": true,
       "deprecated": false
     },
@@ -5711,12 +5261,6 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "Olmo 3.1 32B Instruct": {
-      "creator": "Allen Institute for AI",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Ministral 3 8B": {
       "creator": "Mistral",
       "is_reasoning": false,
@@ -5732,12 +5276,6 @@
     "Llama 3.3 70B": {
       "creator": "Meta",
       "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Nemotron Cascade 2 30B A3B": {
-      "creator": "NVIDIA",
-      "is_reasoning": true,
       "is_open_weights": true,
       "deprecated": false
     },
@@ -5783,32 +5321,8 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "ERNIE 5.0 Thinking Preview": {
-      "creator": "Baidu",
-      "is_reasoning": true,
-      "is_open_weights": false,
-      "deprecated": false
-    },
-    "Granite 4.0 H 350M": {
-      "creator": "IBM",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Qwen3.5 0.8B": {
-      "creator": "Alibaba",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Tencent Hy4 Flash": {
       "creator": "Tencent",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Apriel-v1.6-15B-Thinker": {
-      "creator": "ServiceNow",
       "is_reasoning": true,
       "is_open_weights": true,
       "deprecated": false
@@ -5837,12 +5351,6 @@
       "is_open_weights": true,
       "deprecated": false
     },
-    "Step3 VL 10B": {
-      "creator": "StepFun",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Llama 4 Scout": {
       "creator": "Meta",
       "is_reasoning": false,
@@ -5855,28 +5363,10 @@
       "is_open_weights": true,
       "deprecated": false
     },
-    "ERNIE 4.5 300B A47B": {
-      "creator": "Baidu",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Claude Haiku 5.5 (medium)": {
       "creator": "Anthropic",
       "is_reasoning": true,
       "is_open_weights": false,
-      "deprecated": false
-    },
-    "Molmo 7B-D": {
-      "creator": "Allen Institute for AI",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Gemma 4 E2B": {
-      "creator": "Google",
-      "is_reasoning": true,
-      "is_open_weights": true,
       "deprecated": false
     },
     "GPT-6.1 Terra (max)": {
@@ -5897,12 +5387,6 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "Nova 2.0 Omni (low)": {
-      "creator": "Amazon",
-      "is_reasoning": true,
-      "is_open_weights": false,
-      "deprecated": false
-    },
     "Gemini 4 Carbon (low)": {
       "creator": "Google",
       "is_reasoning": true,
@@ -5913,12 +5397,6 @@
       "creator": "MiniMax",
       "is_reasoning": true,
       "is_open_weights": false,
-      "deprecated": false
-    },
-    "Jamba 1.7 Mini": {
-      "creator": "AI21 Labs",
-      "is_reasoning": false,
-      "is_open_weights": true,
       "deprecated": false
     },
     "Trinity Large Thinking": {
@@ -5981,20 +5459,8 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "Falcon-H1R-7B": {
-      "creator": "TII UAE",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "LFM3-1.7B": {
       "creator": "Liquid AI",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "Qwen3 Next 80B A3B (Reasoning)": {
-      "creator": "Alibaba",
       "is_reasoning": true,
       "is_open_weights": true,
       "deprecated": false
@@ -6023,12 +5489,6 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "Llama Nemotron Ultra": {
-      "creator": "NVIDIA",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Claude Fable 5.2 (low)": {
       "creator": "Anthropic",
       "is_reasoning": true,
@@ -6050,12 +5510,6 @@
     "Tencent Hy4": {
       "creator": "Tencent",
       "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
-    "MiniCPM5-1B (non-reasoning)": {
-      "creator": "OpenBMB",
-      "is_reasoning": false,
       "is_open_weights": true,
       "deprecated": false
     },
@@ -6095,12 +5549,6 @@
       "is_open_weights": true,
       "deprecated": false
     },
-    "Exaone 4.0 1.2B": {
-      "creator": "LG AI Research",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Gemma 4 E4B": {
       "creator": "Google",
       "is_reasoning": true,
@@ -6123,12 +5571,6 @@
       "creator": "Google",
       "is_reasoning": true,
       "is_open_weights": false,
-      "deprecated": false
-    },
-    "Granite 4.0 H 1B": {
-      "creator": "IBM",
-      "is_reasoning": false,
-      "is_open_weights": true,
       "deprecated": false
     },
     "Reka Flash 3": {
@@ -6155,12 +5597,6 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "LFM2.5-8B-A1B": {
-      "creator": "Liquid AI",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Nemotron 3.5 Super VL": {
       "creator": "NVIDIA",
       "is_reasoning": true,
@@ -6171,12 +5607,6 @@
       "creator": "Thinking Machines",
       "is_reasoning": true,
       "is_open_weights": true,
-      "deprecated": false
-    },
-    "Nova Premier": {
-      "creator": "Amazon",
-      "is_reasoning": false,
-      "is_open_weights": false,
       "deprecated": false
     },
     "DeepSeek V4.1 Flash 1214 (high)": {
@@ -6221,12 +5651,6 @@
       "is_open_weights": true,
       "deprecated": false
     },
-    "Cogito v2.1": {
-      "creator": "Deep Cogito",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Claude Opus 5.5 (medium)": {
       "creator": "Anthropic",
       "is_reasoning": true,
@@ -6237,6 +5661,12 @@
       "creator": "InclusionAI",
       "is_reasoning": true,
       "is_open_weights": true,
+      "deprecated": false
+    },
+    "Beam 2.0 (Pre-RL Checkpoint)": {
+      "creator": "Reflection",
+      "is_reasoning": true,
+      "is_open_weights": false,
       "deprecated": false
     },
     "Phi-4": {
@@ -6293,12 +5723,6 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "Jamba Reasoning 3B": {
-      "creator": "AI21 Labs",
-      "is_reasoning": true,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Quasar 438B (max)": {
       "creator": "Multiverse Computing",
       "is_reasoning": true,
@@ -6311,21 +5735,9 @@
       "is_open_weights": false,
       "deprecated": false
     },
-    "LFM2 24B A2B": {
-      "creator": "Liquid AI",
-      "is_reasoning": false,
-      "is_open_weights": true,
-      "deprecated": false
-    },
     "Nova 2.0 Lite (medium)": {
       "creator": "Amazon",
       "is_reasoning": true,
-      "is_open_weights": false,
-      "deprecated": false
-    },
-    "KAT-Coder-Pro V2": {
-      "creator": "KwaiKAT",
-      "is_reasoning": false,
       "is_open_weights": false,
       "deprecated": false
     },
@@ -6363,87 +5775,17 @@
   "recent_updates": [
     {
       "date": "2026-12-19",
-      "title": "取消抓取与后端过滤限制，全量同步官网所有大模型（284 款，含 Non-reasoning 与全厂商）及全部编码 Agent 组合（67 组）；并在页面新增多维手动筛选面板",
-      "type": "Feature"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "调整模型过滤规则：取消对 GPT-6 Astra 的特别排除，重新纳入模型榜与 Coding Agent 榜对比",
-      "type": "Filter"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "修复 Coding Agent 榜 RSC 拆分解析：合并 rows 与 benchmarkRows 全量实测数据，恢复同步全部 67 组符合规范的官方组合",
-      "type": "Fix"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "新增 xAI Grok 系列支持（Grok ≥ 4.6，动态兼容 4.7、5.x 及以上），且默认不再局限于仅活跃模型列表",
-      "type": "Feature"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "调整模型过滤规则：移除 Claude Fable 5.1 及 GPT-6 Astra，后续若有新版本（Fable > 5.1、Astra > 6）将自动保留纳入",
-      "type": "Filter"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "调整模型过滤规则：所有 Non-reasoning（非思考/无思维链）模型及各思考级别全局不再显示",
-      "type": "Filter"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "调整 OpenAI 模型过滤规则：GPT-5.6 及以下型号全局不再显示，仅保留 GPT-5.7 / GPT-6 及以上旗舰版本",
-      "type": "Filter"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "调整 DeepSeek 模型过滤规则：仅保留 V4.1 及以上版本（过滤低于 4.1 的历史型号）",
-      "type": "Filter"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "调整通义千问模型过滤规则：仅保留 Qwen 3.8 及以上版本（过滤低于 3.8 的历史型号）",
-      "type": "Filter"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "模型白名单新增小米 MiMo 系列支持（MiMo-V2.6 及以上旗舰版本、MiMo Flash 系列全系），全量同步官方最新实测指标（含 MiMo-V2.6-Pro 及 MiMo-V2.6-Flash）",
-      "type": "Feature"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "升级编程能力指数评测基准为官方最新高难评测 Terminal-Bench 4.0，全面展现最新旗舰大模型（GPT-6.1 Sol, Claude Opus 5.5 等）的断代代码能力与深层思考梯度，避免旧版 v2.1 饱和引发的档位微小方差倒挂",
+      "title": "分开标注模型榜与 Agent 榜口径；模型编程榜只使用 Terminal-Bench 4.1，不混用旧版。",
       "type": "Update"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "重新纳入 Meta (Muse 系列) 与阿里通义千问 Qwen（>= 3.0）系列评测，编码 Agent 榜新增 Muse Code 框架及 Qwen3.8 Max 组合",
-      "type": "Feature"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "实时全量同步 Artificial Analysis 官方最新评测数据：更新 94 款精选模型综合指标（智商指数、代码能力、吞吐速度、单任务成本）与官方实测编码 Agent 排行榜（共 67 组组合）",
-      "type": "Update"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "编码 Agent 榜新增 Devin Fusion 框架支持，同步 Cognition 官方最新评测组合",
-      "type": "Feature"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "编码 Agent 榜新增 Antigravity（Google Antigravity SDK）框架，同步官方最新实测组合",
-      "type": "Feature"
     },
     {
       "date": "2026-09-05",
-      "title": "同步官网全量最新评测：Claude Fable 5.1 与 GPT-6 Astra 登榜，全面覆盖主流 Agent 框架实测组合",
+      "title": "同步官网模型及 Agent 评测。",
       "type": "Update"
     },
     {
       "date": "2026-09-01",
-      "title": "新增 OpenCode Agent 框架支持，并同步全量官方数据（模型指标 + Coding Agent Index）",
+      "title": "新增 OpenCode Agent 框架支持。",
       "type": "Feature"
     }
   ]

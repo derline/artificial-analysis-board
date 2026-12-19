@@ -5,18 +5,26 @@ const MODELS_URL = 'https://artificialanalysis.ai/leaderboards/models';
 const AGENTS_URL = 'https://artificialanalysis.ai/agents/coding-agents';
 const INDEX_HTML_PATH = path.join(__dirname, 'index.html');
 const DATA_JSON_PATH = path.join(__dirname, 'latest_data.json');
-const BASELINE_AGENTS_PATH = path.join(__dirname, 'baseline_agents.json');
+// Match the published benchmark, not a similar legacy field.
+const INTELLIGENCE_VERSION = '5.1';
+const TERMINAL_BENCH_VERSION = '4.1';
+const AGENT_INDEX_VERSION = '2.1';
+const AGENT_DATASETS = [
+  ['frontiercode-v2.0', 'frontiercode-v2.0'],
+  ['swe-atlas-qna', 'datasets/swe-atlas-qna'],
+  ['terminal-bench-v4', 'terminal-bench/terminal-bench@sha256:39d9f44b40420cde8fdcc087579c0d72a7e14fa3656d603c3f0d22fb35e27732']
+];
+const METHOD = {
+  intelligence_index: { version: INTELLIGENCE_VERSION, label: `Intelligence Index v${INTELLIGENCE_VERSION} · 综合分 · 越高越好`, source: MODELS_URL },
+  coding_index: { version: TERMINAL_BENCH_VERSION, label: `Terminal-Bench ${TERMINAL_BENCH_VERSION} · 得分（百分制）· 越高越好`, source: MODELS_URL },
+  speed_tokens_per_sec: { label: '模型输出吞吐（tokens/s，非任务耗时）· 越高越快', source: MODELS_URL },
+  cost_per_task_usd: { version: INTELLIGENCE_VERSION, label: `Intelligence Index v${INTELLIGENCE_VERSION} · 预估 API 成本（USD/任务）· 越低越省`, source: MODELS_URL },
+  coding_agent_leaderboard: { version: AGENT_INDEX_VERSION, label: `Coding Agent Index v${AGENT_INDEX_VERSION}`, source: AGENTS_URL,
+    components: ['FrontierCode-AA 2.0', 'Terminal-Bench 4.1', 'SWE-Atlas-QnA-AA'] }
+};
 
-function getBaselineAgents() {
-  if (fs.existsSync(BASELINE_AGENTS_PATH)) {
-    try {
-      return JSON.parse(fs.readFileSync(BASELINE_AGENTS_PATH, 'utf8'));
-    } catch (e) {
-      console.error('读取 baseline_agents.json 异常:', e.message);
-    }
-  }
-  return [];
-}
+const isNonnegative = value => Number.isFinite(value) && value >= 0;
+const isFraction = value => isNonnegative(value) && value <= 1;
 
 const FETCH_HEADERS = {
   'User-Agent':
@@ -32,17 +40,14 @@ async function fetchText(url) {
 function normalizeHarness(agentName) {
   const raw = String(agentName || '').trim();
   if (!raw) return null;
-  const a = raw.toLowerCase();
-  if (a.includes('claude code')) return 'Claude Code';
-  if (a.includes('codex')) return 'Codex Agent CLI';
-  if (a.includes('cursor')) return 'Cursor Agent';
-  if (a.includes('kimi code')) return 'Kimi Code CLI';
-  if (a.includes('opencode')) return 'OpenCode';
-  if (a.includes('gemini cli')) return 'Gemini CLI';
-  if (a.includes('antigravity')) return 'Antigravity';
-  if (a.includes('devin') || a.includes('fusion')) return 'Devin Fusion';
-  if (a.includes('muse')) return 'Muse Code';
-  return raw;
+  // Exact aliases only. In particular, GitHub Copilot Fusion is not Devin.
+  const aliases = new Map([
+    ['codex', 'Codex Agent CLI'],
+    ['antigravity cli', 'Antigravity'],
+    ['devin fusion cli', 'Devin Fusion'],
+    ['dsh', 'DeepSeek Harness']
+  ]);
+  return aliases.get(raw.toLowerCase()) || raw;
 }
 
 function getBrand(model, creator = '') {
@@ -101,6 +106,11 @@ function extractJsonArray(html, keyPatterns) {
 }
 
 function parseModelsPage(html) {
+  const evaluations = extractJsonArray(html, ['"generalEvaluations":[', '\\"generalEvaluations\\":[']) || [];
+  const indexes = evaluations.map(e => e?.name).filter(n => typeof n === 'string' && /^Artificial Analysis Intelligence Index v[\d.]+$/.test(n));
+  if (indexes.length !== 1 || indexes[0] !== `Artificial Analysis Intelligence Index v${INTELLIGENCE_VERSION}`) {
+    throw new Error(`模型榜评测版本未核实：${indexes.join(', ') || '未找到版本'}`);
+  }
   // 支持新版 initialModels 与旧版 models 键名
   const modelsList = extractJsonArray(html, [
     '"initialModels":[',
@@ -139,48 +149,30 @@ function parseModelsPage(html) {
 
     let hasMetric = false;
 
-    // 1. 智商综合指数
-    if (typeof m.intelligenceIndex === 'number') {
+    // Intelligence Index and its task cost share the verified index snapshot.
+    const hasIntelligence = isNonnegative(m.intelligenceIndex);
+    if (hasIntelligence) {
       intelList.push({ model: displayName, score: m.intelligenceIndex });
       hasMetric = true;
     }
 
-    // 2. 编程能力指数 (Terminal-Bench 4.0 百分制实测数据)
-    const terminalScore =
-      typeof m.scores?.['terminalbench-4-0'] === 'number'
-        ? m.scores['terminalbench-4-0']
-        : (typeof m.scores?.['terminalBench40'] === 'number'
-            ? m.scores['terminalBench40']
-            : (typeof m.terminalBench40 === 'number'
-                ? m.terminalBench40
-                : (typeof m.terminalbenchV40 === 'number'
-                    ? m.terminalbenchV40
-                    : (typeof m.scores?.['terminalbench-hard'] === 'number'
-                        ? m.scores['terminalbench-hard']
-                        : null))));
-    if (typeof terminalScore === 'number') {
+    // Older scores remain upstream but must not enter this ranking.
+    const terminalScore = m.scores?.['terminalbench-4-1'];
+    if (isFraction(terminalScore)) {
       codList.push({ model: displayName, coding_score: terminalScore * 100 });
       hasMetric = true;
     }
 
-    // 3. 输出速度 (tps)
-    const outputSpeed = typeof m.medianOutputTokensPerSecond === 'number'
-      ? m.medianOutputTokensPerSecond
-      : (typeof m.outputSpeed === 'number' ? m.outputSpeed : null);
-    if (typeof outputSpeed === 'number') {
-      speedList.push({ model: displayName, speed_tps: outputSpeed });
+    // One official model throughput field; not agent elapsed time.
+    if (isNonnegative(m.outputSpeed)) {
+      speedList.push({ model: displayName, speed_tps: m.outputSpeed });
       hasMetric = true;
     }
 
-    // 4. 单任务成本 (USD)
-    let costTotal = null;
-    if (typeof m.intelligenceIndexCostPerTask === 'number') {
-      costTotal = m.intelligenceIndexCostPerTask;
-    } else if (typeof m.intelligenceIndexCostPerTask?.cost?.total === 'number') {
-      costTotal = m.intelligenceIndexCostPerTask.cost.total;
-    }
-    if (typeof costTotal === 'number') {
-      costList.push({ model: displayName, cost_usd: costTotal });
+    const cost = typeof m.intelligenceIndexCostPerTask === 'number'
+      ? m.intelligenceIndexCostPerTask : m.intelligenceIndexCostPerTask?.cost?.total;
+    if (hasIntelligence && isNonnegative(cost)) {
+      costList.push({ model: displayName, cost_usd: cost });
       hasMetric = true;
     }
 
@@ -203,6 +195,10 @@ function parseModelsPage(html) {
 }
 
 function parseAgentsPage(html) {
+  const version = /Artificial Analysis Coding Agent Index v([\d.]+)\s*·\s*Higher is better/.exec(html)?.[1];
+  if (version !== AGENT_INDEX_VERSION) {
+    throw new Error(`Agent 榜评测版本未核实：${version || '未找到版本'}`);
+  }
   // 官网 RSC 将默认高亮项放在 rows（8 条），全量组合放在 benchmarkRows（含指向 rows 的 RSC 引用字符串）
   const rows = extractJsonArray(html, [
     '"rows":[',
@@ -230,74 +226,50 @@ function parseAgentsPage(html) {
 
     if (!harness || !model) return;
 
-    const key = `${harness}||${model}`;
+    if (!isFraction(r.indexScore)) return; // Missing is not a zero score.
+    if (r.indexComponentCount !== AGENT_DATASETS.length || !Array.isArray(r.evals)) {
+      throw new Error(`Agent 榜缺少可核实的评测组件：${harness} / ${model}`);
+    }
+    const components = r.evals.filter(e => isNonnegative(e?.weight) && e.weight > 0);
+    if (components.length !== AGENT_DATASETS.length || !AGENT_DATASETS.every(([slug, dataset]) =>
+      components.some(e => e.datasetIndexName === slug && e.refDatasetName === dataset &&
+        Math.abs(e.weight - 1 / AGENT_DATASETS.length) < 1e-9))) {
+      throw new Error(`Agent 榜出现不同评测集或权重：${harness} / ${model}`);
+    }
+    const key = r.id || `${harness}||${model}`;
     if (seen.has(key)) return;
     seen.add(key);
 
-    const solveRate = typeof r.indexScore === 'number' ? r.indexScore * 100 : 0;
-    const avgTimeMin = typeof r.mean?.agentWallTimeSec === 'number' ? r.mean.agentWallTimeSec / 60 : null;
-    const costUsd = typeof r.mean?.costUsd === 'number' ? r.mean.costUsd : null;
+    const indexScore = r.indexScore * 100;
+    const avgTimeMin = isNonnegative(r.mean?.agentWallTimeSec) ? r.mean.agentWallTimeSec / 60 : null;
+    const costUsd = isNonnegative(r.mean?.costUsd) ? r.mean.costUsd : null;
 
     liveEntries.push({
       agent_harness: harness,
       model,
-      solve_rate: solveRate,
+      index_score: indexScore,
+      solve_rate: indexScore, // Legacy JSON alias only; this is not a solve rate.
       avg_time_min: avgTimeMin,
       cost_usd: costUsd,
       brand: getBrand(model)
     });
   });
 
-  liveEntries.sort((a, b) => b.solve_rate - a.solve_rate);
+  liveEntries.sort((a, b) => b.index_score - a.index_score);
   return liveEntries;
 }
 
-async function main() {
-  console.log('启动数据更新：拉取官网最新 RSC 评测，与官方实测基准库融合同步。');
-
-  console.log(`正在从 ${MODELS_URL} 获取模型榜数据...`);
-  let modelsHtml;
-  try {
-    modelsHtml = await fetchText(MODELS_URL);
-    console.log('成功获取 models 页面。');
-    fs.writeFileSync(path.join(__dirname, 'models.html'), modelsHtml, 'utf8');
-  } catch (error) {
-    console.error('获取 models 页面失败:', error.message);
-    console.log('尝试从本地读取 models.html...');
-    try {
-      modelsHtml = fs.readFileSync(path.join(__dirname, 'models.html'), 'utf8');
-      console.log('成功读取本地 models.html。');
-    } catch (e) {
-      console.error('未找到本地 models.html，无法继续。');
-      process.exit(1);
-    }
-  }
-
-  console.log(`正在从 ${AGENTS_URL} 获取编码 Agent 榜数据...`);
-  let agentsHtml;
-  try {
-    agentsHtml = await fetchText(AGENTS_URL);
-    console.log('成功获取 coding-agents 页面。');
-  } catch (error) {
-    console.error('获取 coding-agents 页面失败:', error.message);
-    process.exit(1);
-  }
-
-  console.log('正在解析模型 RSC Payload...');
+async function main({ fetchPage = fetchText, now = new Date() } = {}) {
+  // Both inputs must be fresh. Do not stamp cached model rows as synchronized
+  // beside a fresh agent snapshot if the upstream request fails.
+  const [modelsHtml, agentsHtml] = await Promise.all([fetchPage(MODELS_URL), fetchPage(AGENTS_URL)]);
   const { intelList, codList, speedList, costList, modelMeta } = parseModelsPage(modelsHtml);
-
-  console.log('正在解析编码 Agent RSC Payload...');
   const codingAgentLeaderboard = parseAgentsPage(agentsHtml);
-
-  // 核心安全熔断保护 (Data Safety Guardrail)
-  if (intelList.length < 5 || codList.length < 5 || codingAgentLeaderboard.length === 0) {
-    console.error(`\n🚨 [安全熔断] 数据解析结果异常：模型智商数 (${intelList.length})、代码指数数 (${codList.length}) 或 Agent 组合数 (${codingAgentLeaderboard.length}) 严重低于正常阈值！`);
-    console.error('可能原因：Artificial Analysis 官网前端发生改版。');
-    console.error('已触发安全熔断保护：终止更新并拒绝覆盖 index.html 与 latest_data.json，确保线上已有展示数据绝对安全！\n');
-    process.exit(1);
+  const counts = [intelList, codList, speedList, costList, codingAgentLeaderboard].map(list => list.length);
+  if (counts.some(count => count < 5)) {
+    throw new Error(`榜单数据异常（综合、编程、吞吐、成本、Agent）：${counts.join(', ')}；保留上次快照。`);
   }
 
-  const now = new Date();
   const beijingParts = new Intl.DateTimeFormat('zh-CN', {
     timeZone: 'Asia/Shanghai',
     year: 'numeric',
@@ -317,6 +289,7 @@ async function main() {
     updated_at: updatedAt,
     source: MODELS_URL,
     agents_source: AGENTS_URL,
+    methodology: METHOD,
     coding_agent_leaderboard: codingAgentLeaderboard,
     intelligence_index: intelList,
     coding_index: codList,
@@ -324,109 +297,25 @@ async function main() {
     cost_per_task_usd: costList,
     model_meta: modelMeta,
     recent_updates: [
-      {
-        date: today,
-        title: `取消抓取与后端过滤限制，全量同步官网所有大模型（${Object.keys(modelMeta).length} 款，含 Non-reasoning 与全厂商）及全部编码 Agent 组合（${codingAgentLeaderboard.length} 组）；并在页面新增多维手动筛选面板`,
-        type: 'Feature'
-      },
-      {
-        date: today,
-        title: '调整模型过滤规则：取消对 GPT-6 Astra 的特别排除，重新纳入模型榜与 Coding Agent 榜对比',
-        type: 'Filter'
-      },
-      {
-        date: today,
-        title: `修复 Coding Agent 榜 RSC 拆分解析：合并 rows 与 benchmarkRows 全量实测数据，恢复同步全部 ${codingAgentLeaderboard.length} 组符合规范的官方组合`,
-        type: 'Fix'
-      },
-      {
-        date: today,
-        title: '新增 xAI Grok 系列支持（Grok ≥ 4.6，动态兼容 4.7、5.x 及以上），且默认不再局限于仅活跃模型列表',
-        type: 'Feature'
-      },
-      {
-        date: today,
-        title: '调整模型过滤规则：移除 Claude Fable 5.1 及 GPT-6 Astra，后续若有新版本（Fable > 5.1、Astra > 6）将自动保留纳入',
-        type: 'Filter'
-      },
-      {
-        date: today,
-        title: '调整模型过滤规则：所有 Non-reasoning（非思考/无思维链）模型及各思考级别全局不再显示',
-        type: 'Filter'
-      },
-      {
-        date: today,
-        title: '调整 OpenAI 模型过滤规则：GPT-5.6 及以下型号全局不再显示，仅保留 GPT-5.7 / GPT-6 及以上旗舰版本',
-        type: 'Filter'
-      },
-      {
-        date: today,
-        title: '调整 DeepSeek 模型过滤规则：仅保留 V4.1 及以上版本（过滤低于 4.1 的历史型号）',
-        type: 'Filter'
-      },
-      {
-        date: today,
-        title: '调整通义千问模型过滤规则：仅保留 Qwen 3.8 及以上版本（过滤低于 3.8 的历史型号）',
-        type: 'Filter'
-      },
-      {
-        date: today,
-        title: '模型白名单新增小米 MiMo 系列支持（MiMo-V2.6 及以上旗舰版本、MiMo Flash 系列全系），全量同步官方最新实测指标（含 MiMo-V2.6-Pro 及 MiMo-V2.6-Flash）',
-        type: 'Feature'
-      },
-      {
-        date: today,
-        title: '升级编程能力指数评测基准为官方最新高难评测 Terminal-Bench 4.0，全面展现最新旗舰大模型（GPT-6.1 Sol, Claude Opus 5.5 等）的断代代码能力与深层思考梯度，避免旧版 v2.1 饱和引发的档位微小方差倒挂',
-        type: 'Update'
-      },
-      {
-        date: today,
-        title: '重新纳入 Meta (Muse 系列) 与阿里通义千问 Qwen（>= 3.0）系列评测，编码 Agent 榜新增 Muse Code 框架及 Qwen3.8 Max 组合',
-        type: 'Feature'
-      },
-      {
-        date: today,
-        title: `实时全量同步 Artificial Analysis 官方最新评测数据：更新 ${intelList.length} 款精选模型综合指标（智商指数、代码能力、吞吐速度、单任务成本）与官方实测编码 Agent 排行榜（共 ${codingAgentLeaderboard.length} 组组合）`,
-        type: 'Update'
-      },
-      {
-        date: today,
-        title: '编码 Agent 榜新增 Devin Fusion 框架支持，同步 Cognition 官方最新评测组合',
-        type: 'Feature'
-      },
-      {
-        date: today,
-        title: '编码 Agent 榜新增 Antigravity（Google Antigravity SDK）框架，同步官方最新实测组合',
-        type: 'Feature'
-      },
-      {
-        date: '2026-09-05',
-        title: '同步官网全量最新评测：Claude Fable 5.1 与 GPT-6 Astra 登榜，全面覆盖主流 Agent 框架实测组合',
-        type: 'Update'
-      },
-      {
-        date: '2026-09-01',
-        title: '新增 OpenCode Agent 框架支持，并同步全量官方数据（模型指标 + Coding Agent Index）',
-        type: 'Feature'
-      }
+      { date: '2026-12-19', title: '分开标注模型榜与 Agent 榜口径；模型编程榜只使用 Terminal-Bench 4.1，不混用旧版。', type: 'Update' },
+      { date: '2026-09-05', title: '同步官网模型及 Agent 评测。', type: 'Update' },
+      { date: '2026-09-01', title: '新增 OpenCode Agent 框架支持。', type: 'Feature' }
     ]
   };
 
   console.log('读取当前的 index.html...');
   let indexHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
   const startMatch = indexHtml.indexOf('const latestData = {');
-  const endMatch = indexHtml.indexOf('renderDashboard(latestData);') + 'renderDashboard(latestData);'.length;
-
+  const endMarker = 'renderDashboard(latestData);';
+  const endMatch = indexHtml.indexOf(endMarker, startMatch);
   if (startMatch === -1 || endMatch === -1) {
-    console.error('未能在 index.html 中定位 latestData 变量，更新失败！');
-    process.exit(1);
+    throw new Error('未能在 index.html 中定位 latestData，保留上次快照。');
   }
 
-  console.log('正在将最新数据写回 index.html...');
-  const newStr = 'const latestData = ' + JSON.stringify(latestData, null, 2) + ';\n    renderDashboard(latestData);';
-  indexHtml = indexHtml.substring(0, startMatch) + newStr + indexHtml.substring(endMatch);
+  const embedded = JSON.stringify(latestData, null, 2).replace(/</g, '\\u003c');
+  const newStr = 'const latestData = ' + embedded + ';\n    ' + endMarker;
+  indexHtml = indexHtml.substring(0, startMatch) + newStr + indexHtml.substring(endMatch + endMarker.length);
   indexHtml = indexHtml.replace(/<span id="update-date-text">更新(?:日期|时间)：[^<]+<\/span>/, `<span id="update-date-text">更新时间：${updatedAt}</span>`);
-  indexHtml = indexHtml.replace(/<div class="subtitle">Terminal-Bench [^<]+<\/div>/, `<div class="subtitle">Terminal-Bench 4.0 · 越高越强</div>`);
   fs.writeFileSync(INDEX_HTML_PATH, indexHtml, 'utf8');
 
   console.log('正在将最新数据写回 latest_data.json...');
@@ -434,13 +323,17 @@ async function main() {
 
   console.log('更新成功！共写入:');
   console.log(`- 编码 Agent 组合: ${codingAgentLeaderboard.length} 条（官网 Coding Agent Index 当日最新基准实测数据）`);
-  console.log(`- 智商综合指数: ${intelList.length} 条`);
-  console.log(`- 编程能力指数 (Terminal-Bench 4.0): ${codList.length} 条`);
+  console.log(`- 智力综合指数: ${intelList.length} 条`);
+  console.log(`- 编程能力指数 (Terminal-Bench 4.1): ${codList.length} 条`);
   console.log(`- 输出速度 (t/s): ${speedList.length} 条`);
   console.log(`- 单任务成本 ($): ${costList.length} 条（intelligenceIndexCostPerTask.total）`);
 }
 
-main().catch((err) => {
-  console.error('发生未捕获的异常:', err);
-  process.exit(1);
-});
+module.exports = { parseModelsPage, parseAgentsPage, main };
+
+if (require.main === module) {
+  main().catch(err => {
+    console.error('数据同步失败:', err.message);
+    process.exitCode = 1;
+  });
+}
