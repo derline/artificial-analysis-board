@@ -54,3 +54,30 @@ test('upstream failure or an empty ranking leaves the last publication byte-for-
   await assert.rejects(main({ fetchPage: async url => url.endsWith('/models') ? models([]) : agents([agent()]) }), /保留上次快照/);
   assert.deepEqual(paths.map(path => fs.readFileSync(path)), before);
 });
+
+test('shows missing Sol 6.1 variants from the official detail source on comparable metrics only', () => {
+  const sol = (effort, fields) => ({
+    slug: 'gpt-6-1-sol' + (effort === 'max' ? '' : '-' + effort), effort: { slug: effort },
+    creator: { slug: 'openai' }, deprecated: true, ...fields
+  });
+  const detail = JSON.stringify({ initialModels: [
+    sol('max', { terminalBench41: .56, terminalBench40: .9, intelligenceIndex: 57,
+      intelligenceIndexCostPerTask: .5, headline: { outputSpeed: 43 },
+      performanceDataSource: { type: 'firstParty', providerName: 'OpenAI' } }),
+    sol('high', { terminalBench41: .51, headline: { outputSpeed: 99 },
+      performanceDataSource: { type: 'thirdParty', providerName: 'Other' } }),
+    sol('low', { terminalBench40: .3, terminalbenchHard: .8 })
+  ] });
+  const data = parseModelsPage(models([
+    { name: 'GPT-6.1 Sol (High)', intelligenceIndex: 50, outputSpeed: 45 },
+    { name: 'GPT-6.2 Sol (max)', intelligenceIndex: 54, outputSpeed: 63,
+      intelligenceIndexCostPerTask: 1, scores: { 'terminalbench-4-1': .60 } }
+  ]), detail);
+  assert.equal(data.codList.find(r => r.model === 'GPT-6.1 Sol (max)').coding_score, .56 * 100);
+  assert.equal(data.speedList.find(r => r.model === 'GPT-6.1 Sol (max)').speed_tps, 43);
+  assert.equal(data.speedList.find(r => r.model === 'GPT-6.1 Sol (High)').speed_tps, 45);
+  assert.equal(data.modelMeta['GPT-6.1 Sol (max)'].deprecated, true);
+  assert.equal(data.modelMeta['GPT-6.1 Sol (low)'], undefined);
+  assert.equal(data.intelList.some(r => r.model === 'GPT-6.1 Sol (max)'), false);
+  assert.equal(data.costList.some(r => r.model === 'GPT-6.1 Sol (max)'), false);
+});
