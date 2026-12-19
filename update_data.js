@@ -3,7 +3,6 @@ const path = require('path');
 
 const MODELS_URL = 'https://artificialanalysis.ai/leaderboards/models';
 const AGENTS_URL = 'https://artificialanalysis.ai/agents/coding-agents';
-const SOL_61_URL = 'https://artificialanalysis.ai/models/gpt-6-1-sol';
 const INDEX_HTML_PATH = path.join(__dirname, 'index.html');
 const DATA_JSON_PATH = path.join(__dirname, 'latest_data.json');
 // Match the published benchmark, not a similar legacy field.
@@ -33,9 +32,7 @@ const FETCH_HEADERS = {
 };
 
 async function fetchText(url) {
-  const options = { headers: FETCH_HEADERS };
-  if (url === SOL_61_URL) options.signal = AbortSignal.timeout(12000);
-  const res = await fetch(url, options);
+  const res = await fetch(url, { headers: FETCH_HEADERS });
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
   return res.text();
 }
@@ -108,81 +105,30 @@ function extractJsonArray(html, keyPatterns) {
   }
 }
 
-function parseSol61Detail(html) {
-  // The current models feed omits these retired variants. Their official
-  // detail page still reports the same Terminal-Bench revision and throughput.
-  const rows = extractJsonArray(html, ['"initialModels":[', '\\"initialModels\\":[']) || [];
-  const efforts = new Set(['max', 'xhigh', 'high', 'medium', 'low']);
-  const variants = new Map();
-  for (const row of rows) {
-    const effort = row?.effort?.slug;
-    if (!efforts.has(effort) || row.slug !== ('gpt-6-1-sol' + (effort === 'max' ? '' : '-' + effort)) ||
-      row.creator?.slug !== 'openai') continue;
-    const score = row.terminalBench41;
-    const speed = row.performanceDataSource?.type === 'firstParty' &&
-      row.performanceDataSource?.providerName === 'OpenAI' ? row.headline?.outputSpeed : null;
-    if (!isFraction(score) && !isNonnegative(speed)) continue;
-    const name = 'GPT-6.1 Sol (' + effort + ')';
-    const variant = {
-      name, shortName: name, modelCreatorName: 'OpenAI', isReasoning: true,
-      isOpenWeights: false, deprecated: Boolean(row.deprecated), detailSource: SOL_61_URL,
-      scores: isFraction(score) ? { 'terminalbench-4-1': score } : {},
-      outputSpeed: isNonnegative(speed) ? speed : null
-    };
-    if (variants.has(name)) throw new Error('GPT-6.1 Sol 详情页出现重复档位：' + effort);
-    variants.set(name, variant);
-  }
-  return [...variants.values()];
-}
-
-function mergeSol61Details(rows, detailHtml) {
-  if (!detailHtml) return rows;
-  const key = name => String(name || '').trim().toLowerCase();
-  let optional;
-  try {
-    optional = parseSol61Detail(detailHtml);
-  } catch (error) {
-    console.warn('跳过无法核实的 GPT-6.1 Sol 官方详情：', error.message);
-    return rows;
-  }
-  const details = new Map(optional.map(row => [key(row.name), row]));
-  const combined = rows.map(row => {
-    const match = key(row.name || row.shortName);
-    const detail = details.get(match);
-    if (!detail) return row;
-    details.delete(match);
-    const existingScore = row.scores?.['terminalbench-4-1'];
-    const score = isFraction(existingScore) ? existingScore : detail.scores['terminalbench-4-1'];
-    const speed = isNonnegative(row.outputSpeed) ? row.outputSpeed : detail.outputSpeed;
-    const filled = (isFraction(score) && !isFraction(existingScore)) ||
-      (isNonnegative(speed) && !isNonnegative(row.outputSpeed));
-    if (!filled) return row;
-    return { ...row, scores: { ...row.scores, 'terminalbench-4-1': score },
-      outputSpeed: speed, detailSource: SOL_61_URL };
-  });
-  return combined.concat([...details.values()]);
-}
-
-function parseModelsPage(html, detailHtml = '') {
+function parseModelsPage(html) {
   const evaluations = extractJsonArray(html, ['"generalEvaluations":[', '\\"generalEvaluations\\":[']) || [];
   const indexes = evaluations.map(e => e?.name).filter(n => typeof n === 'string' && /^Artificial Analysis Intelligence Index v[\d.]+$/.test(n));
   if (indexes.length !== 1 || indexes[0] !== `Artificial Analysis Intelligence Index v${INTELLIGENCE_VERSION}`) {
     throw new Error(`模型榜评测版本未核实：${indexes.join(', ') || '未找到版本'}`);
   }
   // 支持新版 initialModels 与旧版 models 键名
-  const primaryModels = extractJsonArray(html, [
+  const rawModels = extractJsonArray(html, [
     '"initialModels":[',
     '\\"initialModels\\":[',
     '"models":[',
     '\\"models\\":['
   ]);
 
-  if (!primaryModels || !Array.isArray(primaryModels)) {
+  if (!Array.isArray(rawModels)) {
     console.error('未能在 models 页面中找到模型数组数据');
     return { intelList: [], codList: [], speedList: [], costList: [], modelMeta: {} };
   }
 
-  const modelsList = mergeSol61Details(primaryModels, detailHtml);
+  // 不再在模型榜展示 GPT-6.1 Sol；Agent 榜由独立数据源处理。
+  const sol61Name = /^GPT-6\.1 Sol(?:\s*\([^)]*\))?$/i;
+  const sol61Slug = /^gpt-6-1-sol(?:-(?:max|xhigh|high|medium|low))?$/i;
+  const modelsList = rawModels.filter(m => !sol61Slug.test(String(m.slug || '').trim()) &&
+    ![m.name, m.shortName].some(name => sol61Name.test(String(name || '').trim())));
 
   // 统计 shortName 重复次数，避免不同思考档位（如 Instruct vs Reasoning）因 shortName 相同被覆盖
   const shortNameCounts = {};
@@ -241,8 +187,7 @@ function parseModelsPage(html, detailHtml = '') {
         creator: m.modelCreatorName || '',
         is_reasoning: m.isReasoning !== false,
         is_open_weights: Boolean(m.isOpenWeights),
-        deprecated: Boolean(m.deprecated),
-        ...(m.detailSource ? { benchmark_detail_source: m.detailSource } : {})
+        deprecated: Boolean(m.deprecated)
       };
     }
   });
@@ -323,14 +268,8 @@ function parseAgentsPage(html) {
 async function main({ fetchPage = fetchText, now = new Date() } = {}) {
   // Both inputs must be fresh. Do not stamp cached model rows as synchronized
   // beside a fresh agent snapshot if the upstream request fails.
-  const [modelsHtml, agentsHtml, sol61Html] = await Promise.all([
-    fetchPage(MODELS_URL), fetchPage(AGENTS_URL),
-    Promise.resolve().then(() => fetchPage(SOL_61_URL)).catch(error => {
-      console.warn('GPT-6.1 Sol 官方详情本次不可用，未使用旧数据：', error.message);
-      return '';
-    })
-  ]);
-  const { intelList, codList, speedList, costList, modelMeta } = parseModelsPage(modelsHtml, sol61Html);
+  const [modelsHtml, agentsHtml] = await Promise.all([fetchPage(MODELS_URL), fetchPage(AGENTS_URL)]);
+  const { intelList, codList, speedList, costList, modelMeta } = parseModelsPage(modelsHtml);
   const codingAgentLeaderboard = parseAgentsPage(agentsHtml);
   const counts = [intelList, codList, speedList, costList, codingAgentLeaderboard].map(list => list.length);
   if (counts.some(count => count < 5)) {
