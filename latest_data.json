@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 19:41:47",
+  "updated_at": "2026-12-22 22:42:59",
   "source": "https://artificialanalysis.ai/leaderboards/models",
   "agents_source": "https://artificialanalysis.ai/agents/coding-agents",
   "methodology": {
@@ -2321,7 +2321,7 @@
     },
     {
       "model": "Inkling 2 Mini",
-      "speed_tps": 99.4661247764156
+      "speed_tps": 99.4661247764155
     },
     {
       "model": "Tencent Hy4",
@@ -2373,7 +2373,7 @@
     },
     {
       "model": "DeepSeek V4 Pro 0813 (high)",
-      "speed_tps": 91.9565787093857
+      "speed_tps": 91.9565787093856
     },
     {
       "model": "Gemini 4 Argon (medium)",
@@ -2477,7 +2477,7 @@
     },
     {
       "model": "GPT-6.2 Sol (high)",
-      "speed_tps": 67.9966140506367
+      "speed_tps": 67.9966140506366
     },
     {
       "model": "GPT-6.2 Sol (medium)",
@@ -2605,7 +2605,7 @@
     },
     {
       "model": "Kimi K3.1 Pro (max)",
-      "speed_tps": 35.0841726844049
+      "speed_tps": 35.0841726844048
     },
     {
       "model": "Hermes 4 405B (non-reasoning)",
