@@ -1577,7 +1577,19 @@
         return (parseFloat(b.intel) || -1) - (parseFloat(a.intel) || -1);
       });
       buckets.gpt.sort(sortByVerAndIntel(/GPT-?([\d.]+)/i));
-      buckets.gemini.sort(sortByVerAndIntel(/Gemini\s*([\d.]+)/i));
+      // Display priority within the Gemini family table, not a benchmark ranking.
+      const geminiOrder = ['cargo', 'neon', 'helium', 'hydrogen'];
+      const geminiVariant = ({ fullName }) => {
+        const { model } = parseModelAndEffort(fullName);
+        return model.match(/^Gemini\s+(?:\d+(?:\.\d+)*\s+)?(Cargo|Neon|Helium|Hydrogen|Argon)$/i)?.[1].toLowerCase();
+      };
+      const geminiPriority = item => {
+        const index = geminiOrder.indexOf(geminiVariant(item));
+        return index === -1 ? geminiOrder.length : index;
+      };
+      const geminiFallbackSort = sortByVerAndIntel(/Gemini\s*([\d.]+)/i);
+      buckets.gemini = buckets.gemini.filter(item => geminiVariant(item) !== 'argon');
+      buckets.gemini.sort((a, b) => geminiPriority(a) - geminiPriority(b) || geminiFallbackSort(a, b));
       buckets.muse.sort((a, b) => {
         const getVer = (name) => {
           const match = name.match(/Spark\s*([\d.]+)/i) || name.match(/Muse\s*([\d.]+)/i);
