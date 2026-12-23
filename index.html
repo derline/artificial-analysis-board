@@ -261,6 +261,10 @@
         display: flex;
         align-items: flex-start;
         gap: 1rem;
+        /* 仅双栏突破内容区宽度，同时保留视口两侧留白。 */
+        --family-pair-w: min(1680px, calc(100vw - 3rem));
+        width: var(--family-pair-w);
+        margin-inline: calc((100% - var(--family-pair-w)) / 2);
       }
 
       .family-pair > .family-block {
