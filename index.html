@@ -257,19 +257,62 @@
     }
 
     @media (min-width: 1280px) {
+      .family-section {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .family-feature,
+      .family-rest {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 1rem;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .family-feature {
+        --family-feature-w: min(1680px, calc(100vw - 3rem));
+        width: var(--family-feature-w);
+        margin-inline: calc((100% - var(--family-feature-w)) / 2);
+        padding: 1.25rem;
+      }
+
+      .family-rest {
+        margin-top: 1.25rem;
+        padding: 1.5rem;
+      }
+
       .family-pair {
         display: flex;
         align-items: flex-start;
         gap: 1rem;
-        /* 仅双栏突破内容区宽度，同时保留视口两侧留白。 */
-        --family-pair-w: min(1680px, calc(100vw - 3rem));
-        width: var(--family-pair-w);
-        margin-inline: calc((100% - var(--family-pair-w)) / 2);
+      }
+
+      .family-pair table {
+        table-layout: fixed;
+      }
+
+      .family-pair th:nth-child(3) { width: 11%; }
+      .family-pair th:nth-child(4) { width: 12%; }
+      .family-pair th:nth-child(5) { width: 15%; }
+      .family-pair th:nth-child(6) { width: 18%; }
+
+      .family-pair th:nth-child(n+3),
+      .family-pair td:nth-last-child(-n+4) {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .family-pair td:nth-last-child(-n+4) {
+        white-space: nowrap;
       }
 
       .family-pair > .family-block {
         flex: 1 1 0;
         padding-inline: 0.75rem;
+        margin-bottom: 0;
       }
 
       .family-pair th,
@@ -868,16 +911,62 @@
     </div>
 
     <!-- 专属分类列表展示区 (按合并模型单元格组进行交替斑马纹) -->
-    <div class="table-section">
-      <div class="table-title">厂商家族与 Effort 级别分类汇总一览</div>
-      <div class="subtitle">按模型家族和思考档位展示；各列与上方对应榜单口径相同，缺失以「–」显示，不按零分计。</div>
+    <div class="table-section family-section">
+      <div class="family-feature">
+        <div class="table-title">厂商家族与 Effort 级别分类汇总一览</div>
+        <div class="subtitle">按模型家族和思考档位展示；各列与上方对应榜单口径相同，缺失以「–」显示，不按零分计。</div>
 
-      <div class="family-pair">
-        <!-- 🟡 OpenAI -->
-        <div class="family-block" id="family-block-gpt">
-          <div class="family-header" style="color: #ca8a04;">
-            <span style="width:12px; height:12px; border-radius:50%; background:#ca8a04; display:inline-block;"></span>
-            OpenAI (GPT 系列)
+        <div class="family-pair">
+          <!-- 🟡 OpenAI -->
+          <div class="family-block" id="family-block-gpt">
+            <div class="family-header" style="color: #ca8a04;">
+              <span style="width:12px; height:12px; border-radius:50%; background:#ca8a04; display:inline-block;"></span>
+              OpenAI (GPT 系列)
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 24%;">模型 / 架构</th>
+                  <th style="width: 20%;">Effort 级别</th>
+                  <th>综合指数</th>
+                  <th>编程指数</th>
+                  <th title="每秒输出 token 数">速度 (t/s)</th>
+                  <th title="综合指数评测预估 API 成本，美元/任务">API 成本 (USD)</th>
+                </tr>
+              </thead>
+              <tbody id="gpt-family-body"></tbody>
+            </table>
+          </div>
+
+          <!-- 🔵 Google -->
+          <div class="family-block" id="family-block-gemini">
+            <div class="family-header" style="color: #0284c7;">
+              <span style="width:12px; height:12px; border-radius:50%; background:#0284c7; display:inline-block;"></span>
+              Google (Gemini 系列)
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 24%;">模型 / 架构</th>
+                  <th style="width: 20%;">Effort 级别</th>
+                  <th>综合指数</th>
+                  <th>编程指数</th>
+                  <th title="每秒输出 token 数">速度 (t/s)</th>
+                  <th title="综合指数评测预估 API 成本，美元/任务">API 成本 (USD)</th>
+                </tr>
+              </thead>
+              <tbody id="gemini-family-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="family-rest">
+        <!-- 🔴 Anthropic -->
+        <div class="family-block" id="family-block-claude">
+          <div class="family-header" style="color: #dc2626;">
+            <span style="width:12px; height:12px; border-radius:50%; background:#dc2626; display:inline-block;"></span>
+            Anthropic (Claude 系列)
           </div>
           <table>
             <thead>
@@ -890,15 +979,15 @@
                 <th>综合指数预估 API 成本 (USD)</th>
               </tr>
             </thead>
-            <tbody id="gpt-family-body"></tbody>
+            <tbody id="claude-family-body"></tbody>
           </table>
         </div>
 
-        <!-- 🔵 Google -->
-        <div class="family-block" id="family-block-gemini">
-          <div class="family-header" style="color: #0284c7;">
-            <span style="width:12px; height:12px; border-radius:50%; background:#0284c7; display:inline-block;"></span>
-            Google (Gemini 系列)
+        <!-- 🔵 Meta (Muse 系列) -->
+        <div class="family-block" id="family-block-muse">
+          <div class="family-header" style="color: #1d4ed8;">
+            <span style="width:12px; height:12px; border-radius:50%; background:#1d4ed8; display:inline-block;"></span>
+            Meta (Muse / Llama 系列)
           </div>
           <table>
             <thead>
@@ -911,120 +1000,77 @@
                 <th>综合指数预估 API 成本 (USD)</th>
               </tr>
             </thead>
-            <tbody id="gemini-family-body"></tbody>
+            <tbody id="muse-family-body"></tbody>
           </table>
         </div>
-      </div>
 
-      <!-- 🔴 Anthropic -->
-      <div class="family-block" id="family-block-claude">
-        <div class="family-header" style="color: #dc2626;">
-          <span style="width:12px; height:12px; border-radius:50%; background:#dc2626; display:inline-block;"></span>
-          Anthropic (Claude 系列)
+        <!-- ⚫ xAI (Grok 系列) -->
+        <div class="family-block" id="family-block-grok">
+          <div class="family-header" style="color: #0f172a;">
+            <span style="width:12px; height:12px; border-radius:50%; background:#0f172a; display:inline-block;"></span>
+            xAI (Grok 系列)
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 24%;">模型 / 架构</th>
+                <th style="width: 20%;">Effort 级别</th>
+                <th>综合指数</th>
+                <th>编程指数 (Coding)</th>
+                <th>输出速度 (Tokens/s)</th>
+                <th>综合指数预估 API 成本 (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="grok-family-body"></tbody>
+          </table>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 24%;">模型 / 架构</th>
-              <th style="width: 20%;">Effort 级别</th>
-              <th>综合指数</th>
-              <th>编程指数 (Coding)</th>
-              <th>输出速度 (Tokens/s)</th>
-              <th>综合指数预估 API 成本 (USD)</th>
-            </tr>
-          </thead>
-          <tbody id="claude-family-body"></tbody>
-        </table>
-      </div>
 
-      <!-- 🔵 Meta (Muse 系列) -->
-      <div class="family-block" id="family-block-muse">
-        <div class="family-header" style="color: #1d4ed8;">
-          <span style="width:12px; height:12px; border-radius:50%; background:#1d4ed8; display:inline-block;"></span>
-          Meta (Muse / Llama 系列)
+        <!-- ⚪ 国内模型 -->
+        <div class="family-block" id="family-block-cn">
+          <div class="family-header" style="color: #1e293b;">
+            <span style="width:12px; height:12px; border-radius:50%; background:#1e293b; display:inline-block;"></span>
+            国内模型 (DeepSeek / Kimi / GLM / MiniMax / Qwen / MiMo / StepFun 等)
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 24%;">模型名称</th>
+                <th style="width: 20%;">Effort 级别</th>
+                <th>综合指数</th>
+                <th>编程指数 (Coding)</th>
+                <th>输出速度 (Tokens/s)</th>
+                <th>综合指数预估 API 成本 (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="cn-family-body"></tbody>
+          </table>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 24%;">模型 / 架构</th>
-              <th style="width: 20%;">Effort 级别</th>
-              <th>综合指数</th>
-              <th>编程指数 (Coding)</th>
-              <th>输出速度 (Tokens/s)</th>
-              <th>综合指数预估 API 成本 (USD)</th>
-            </tr>
-          </thead>
-          <tbody id="muse-family-body"></tbody>
-        </table>
-      </div>
 
-      <!-- ⚫ xAI (Grok 系列) -->
-      <div class="family-block" id="family-block-grok">
-        <div class="family-header" style="color: #0f172a;">
-          <span style="width:12px; height:12px; border-radius:50%; background:#0f172a; display:inline-block;"></span>
-          xAI (Grok 系列)
+        <!-- 🔘 其他国际厂商 -->
+        <div class="family-block" id="family-block-other">
+          <div class="family-header" style="color: #475569;">
+            <span style="width:12px; height:12px; border-radius:50%; background:#475569; display:inline-block;"></span>
+            其他国际厂商模型 (Mistral / NVIDIA / Amazon / Cohere / LG / IBM 等)
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 24%;">模型名称</th>
+                <th style="width: 20%;">Effort 级别</th>
+                <th>综合指数</th>
+                <th>编程指数 (Coding)</th>
+                <th>输出速度 (Tokens/s)</th>
+                <th>综合指数预估 API 成本 (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="other-family-body"></tbody>
+          </table>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 24%;">模型 / 架构</th>
-              <th style="width: 20%;">Effort 级别</th>
-              <th>综合指数</th>
-              <th>编程指数 (Coding)</th>
-              <th>输出速度 (Tokens/s)</th>
-              <th>综合指数预估 API 成本 (USD)</th>
-            </tr>
-          </thead>
-          <tbody id="grok-family-body"></tbody>
-        </table>
-      </div>
 
-      <!-- ⚪ 国内模型 -->
-      <div class="family-block" id="family-block-cn">
-        <div class="family-header" style="color: #1e293b;">
-          <span style="width:12px; height:12px; border-radius:50%; background:#1e293b; display:inline-block;"></span>
-          国内模型 (DeepSeek / Kimi / GLM / MiniMax / Qwen / MiMo / StepFun 等)
+        <div id="family-empty-state" style="display: none; text-align: center; color: var(--text-muted); padding: 2.5rem 1rem; font-size: 0.92rem;">
+          没有符合当前筛选条件的模型，可点击上方“重置全部条件”恢复展示。
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 24%;">模型名称</th>
-              <th style="width: 20%;">Effort 级别</th>
-              <th>综合指数</th>
-              <th>编程指数 (Coding)</th>
-              <th>输出速度 (Tokens/s)</th>
-              <th>综合指数预估 API 成本 (USD)</th>
-            </tr>
-          </thead>
-          <tbody id="cn-family-body"></tbody>
-        </table>
       </div>
-
-      <!-- 🔘 其他国际厂商 -->
-      <div class="family-block" id="family-block-other">
-        <div class="family-header" style="color: #475569;">
-          <span style="width:12px; height:12px; border-radius:50%; background:#475569; display:inline-block;"></span>
-          其他国际厂商模型 (Mistral / NVIDIA / Amazon / Cohere / LG / IBM 等)
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 24%;">模型名称</th>
-              <th style="width: 20%;">Effort 级别</th>
-              <th>综合指数</th>
-              <th>编程指数 (Coding)</th>
-              <th>输出速度 (Tokens/s)</th>
-              <th>综合指数预估 API 成本 (USD)</th>
-            </tr>
-          </thead>
-          <tbody id="other-family-body"></tbody>
-        </table>
-      </div>
-
-      <div id="family-empty-state" style="display: none; text-align: center; color: var(--text-muted); padding: 2.5rem 1rem; font-size: 0.92rem;">
-        没有符合当前筛选条件的模型，可点击上方“重置全部条件”恢复展示。
-      </div>
-
     </div>
 
     <!-- 最新评测动态 -->
