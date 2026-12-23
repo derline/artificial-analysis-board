@@ -250,6 +250,31 @@
       margin-bottom: 1.25rem;
     }
 
+    /* 宽屏仅并排显示 GPT 与 Gemini。 */
+    .family-pair > .family-block {
+      min-width: 0;
+      overflow-x: auto;
+    }
+
+    @media (min-width: 1280px) {
+      .family-pair {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .family-pair > .family-block {
+        flex: 1 1 0;
+        padding-inline: 0.75rem;
+      }
+
+      .family-pair th,
+      .family-pair td {
+        padding-inline: 0.4rem;
+        overflow-wrap: anywhere;
+      }
+    }
+
     .family-header {
       font-size: 1.05rem;
       font-weight: 700;
@@ -843,46 +868,48 @@
       <div class="table-title">厂商家族与 Effort 级别分类汇总一览</div>
       <div class="subtitle">按模型家族和思考档位展示；各列与上方对应榜单口径相同，缺失以「–」显示，不按零分计。</div>
 
-      <!-- 🟡 OpenAI -->
-      <div class="family-block" id="family-block-gpt">
-        <div class="family-header" style="color: #ca8a04;">
-          <span style="width:12px; height:12px; border-radius:50%; background:#ca8a04; display:inline-block;"></span>
-          OpenAI (GPT 系列)
+      <div class="family-pair">
+        <!-- 🟡 OpenAI -->
+        <div class="family-block" id="family-block-gpt">
+          <div class="family-header" style="color: #ca8a04;">
+            <span style="width:12px; height:12px; border-radius:50%; background:#ca8a04; display:inline-block;"></span>
+            OpenAI (GPT 系列)
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 24%;">模型 / 架构</th>
+                <th style="width: 20%;">Effort 级别</th>
+                <th>综合指数</th>
+                <th>编程指数 (Coding)</th>
+                <th>输出速度 (Tokens/s)</th>
+                <th>综合指数预估 API 成本 (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="gpt-family-body"></tbody>
+          </table>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 24%;">模型 / 架构</th>
-              <th style="width: 20%;">Effort 级别</th>
-              <th>综合指数</th>
-              <th>编程指数 (Coding)</th>
-              <th>输出速度 (Tokens/s)</th>
-              <th>综合指数预估 API 成本 (USD)</th>
-            </tr>
-          </thead>
-          <tbody id="gpt-family-body"></tbody>
-        </table>
-      </div>
 
-      <!-- 🔵 Google -->
-      <div class="family-block" id="family-block-gemini">
-        <div class="family-header" style="color: #0284c7;">
-          <span style="width:12px; height:12px; border-radius:50%; background:#0284c7; display:inline-block;"></span>
-          Google (Gemini 系列)
+        <!-- 🔵 Google -->
+        <div class="family-block" id="family-block-gemini">
+          <div class="family-header" style="color: #0284c7;">
+            <span style="width:12px; height:12px; border-radius:50%; background:#0284c7; display:inline-block;"></span>
+            Google (Gemini 系列)
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 24%;">模型 / 架构</th>
+                <th style="width: 20%;">Effort 级别</th>
+                <th>综合指数</th>
+                <th>编程指数 (Coding)</th>
+                <th>输出速度 (Tokens/s)</th>
+                <th>综合指数预估 API 成本 (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="gemini-family-body"></tbody>
+          </table>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 24%;">模型 / 架构</th>
-              <th style="width: 20%;">Effort 级别</th>
-              <th>综合指数</th>
-              <th>编程指数 (Coding)</th>
-              <th>输出速度 (Tokens/s)</th>
-              <th>综合指数预估 API 成本 (USD)</th>
-            </tr>
-          </thead>
-          <tbody id="gemini-family-body"></tbody>
-        </table>
       </div>
 
       <!-- 🔴 Anthropic -->
