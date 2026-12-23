@@ -1578,10 +1578,10 @@
       });
       buckets.gpt.sort(sortByVerAndIntel(/GPT-?([\d.]+)/i));
       // Display priority within the Gemini family table, not a benchmark ranking.
-      const geminiOrder = ['cargo', 'neon', 'helium', 'hydrogen'];
+      const geminiOrder = ['carbon', 'neon', 'helium', 'hydrogen'];
       const geminiVariant = ({ fullName }) => {
         const { model } = parseModelAndEffort(fullName);
-        return model.match(/^Gemini\s+(?:\d+(?:\.\d+)*\s+)?(Cargo|Neon|Helium|Hydrogen|Argon)$/i)?.[1].toLowerCase();
+        return model.match(/^Gemini\s+(?:\d+(?:\.\d+)*\s+)?(Carbon|Neon|Helium|Hydrogen|Argon)$/i)?.[1].toLowerCase();
       };
       const geminiPriority = item => {
         const index = geminiOrder.indexOf(geminiVariant(item));
