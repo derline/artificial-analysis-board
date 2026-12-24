@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const { test } = require('node:test');
 const { parseModelsPage, parseAgentsPage, main } = require('../update_data');
 
-const models = (rows, version = '5.1') => JSON.stringify({
+const models = (rows, version = '5.1.1') => JSON.stringify({
   generalEvaluations: [{ name: 'Artificial Analysis Intelligence Index v' + version }],
   initialModels: rows
 });
@@ -31,7 +31,16 @@ test('only ranks Terminal-Bench 4.1; preserves a measured zero and independent m
   assert.deepEqual(intelList, [{ model: 'Current', score: 60 }]);
   assert.deepEqual(costList, [{ model: 'Current', cost_usd: 2 }]);
   assert.deepEqual(speedList, [{ model: 'Current', speed_tps: 50 }]);
-  assert.throws(() => parseModelsPage(models([], '5.2')), /评测版本未核实/);
+});
+
+test('rejects old, future, missing and mixed model benchmark versions', () => {
+  for (const version of ['5.1', '5.2']) {
+    assert.throws(() => parseModelsPage(models([], version)), /评测版本未核实/);
+  }
+  assert.throws(() => parseModelsPage(JSON.stringify({ initialModels: [] })), /评测版本未核实/);
+  const mixed = JSON.parse(models([]));
+  mixed.generalEvaluations.push({ name: 'Artificial Analysis Intelligence Index v5.1' });
+  assert.throws(() => parseModelsPage(JSON.stringify(mixed)), /评测版本未核实/);
 });
 
 test('Agent score is a composite, keeps Copilot distinct, and does not turn missing into zero', () => {
@@ -52,6 +61,7 @@ test('upstream failure or an empty ranking leaves the last publication byte-for-
   const before = paths.map(path => fs.readFileSync(path));
   await assert.rejects(main({ fetchPage: async () => { throw new Error('offline'); } }), /offline/);
   await assert.rejects(main({ fetchPage: async url => url.endsWith('/models') ? models([]) : agents([agent()]) }), /保留上次快照/);
+  await assert.rejects(main({ fetchPage: async url => url.endsWith('/models') ? models([], '5.1') : agents([agent()]) }), /评测版本未核实/);
   assert.deepEqual(paths.map(path => fs.readFileSync(path)), before);
 });
 

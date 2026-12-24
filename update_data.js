@@ -6,7 +6,9 @@ const AGENTS_URL = 'https://artificialanalysis.ai/agents/coding-agents';
 const INDEX_HTML_PATH = path.join(__dirname, 'index.html');
 const DATA_JSON_PATH = path.join(__dirname, 'latest_data.json');
 // Match the published benchmark, not a similar legacy field.
-const INTELLIGENCE_VERSION = '5.1';
+const INTELLIGENCE_VERSION = '5.1.1';
+const MODEL_CODING_RUNNER = { name: 'mini-swe-agent', version: '3.1.0', context_compaction: true };
+const INTELLIGENCE_METHODOLOGY_URL = 'https://artificialanalysis.ai/methodology/intelligence-benchmarking#version-history';
 const TERMINAL_BENCH_VERSION = '4.1';
 const AGENT_INDEX_VERSION = '2.1';
 const AGENT_DATASETS = [
@@ -16,7 +18,7 @@ const AGENT_DATASETS = [
 ];
 const METHOD = {
   intelligence_index: { version: INTELLIGENCE_VERSION, label: `Intelligence Index v${INTELLIGENCE_VERSION} · 综合分 · 越高越好`, source: MODELS_URL },
-  coding_index: { version: TERMINAL_BENCH_VERSION, label: `Terminal-Bench ${TERMINAL_BENCH_VERSION} · 得分（百分制）· 越高越好`, source: MODELS_URL },
+  coding_index: { version: TERMINAL_BENCH_VERSION, label: `Terminal-Bench ${TERMINAL_BENCH_VERSION} · ${MODEL_CODING_RUNNER.name} ${MODEL_CODING_RUNNER.version}（上下文压缩）· 百分制`, source: MODELS_URL, runner: MODEL_CODING_RUNNER, methodology_source: INTELLIGENCE_METHODOLOGY_URL },
   speed_tokens_per_sec: { label: '模型输出吞吐（tokens/s，非任务耗时）· 越高越快', source: MODELS_URL },
   cost_per_task_usd: { version: INTELLIGENCE_VERSION, label: `Intelligence Index v${INTELLIGENCE_VERSION} · 预估 API 成本（USD/任务）· 越低越省`, source: MODELS_URL },
   coding_agent_leaderboard: { version: AGENT_INDEX_VERSION, label: `Coding Agent Index v${AGENT_INDEX_VERSION}`, source: AGENTS_URL,
@@ -303,6 +305,7 @@ async function main({ fetchPage = fetchText, now = new Date() } = {}) {
     cost_per_task_usd: costList,
     model_meta: modelMeta,
     recent_updates: [
+      { date: '2026-12-23', title: '模型综合与任务成本同步至 v5.1.1；模型 Terminal-Bench 4.1 更新运行器，Agent 榜仍为 v2.1。', type: 'Update' },
       { date: '2026-12-19', title: '分开标注模型榜与 Agent 榜口径；模型编程榜只使用 Terminal-Bench 4.1，不混用旧版。', type: 'Update' },
       { date: '2026-09-05', title: '同步官网模型及 Agent 评测。', type: 'Update' },
       { date: '2026-09-01', title: '新增 OpenCode Agent 框架支持。', type: 'Feature' }
