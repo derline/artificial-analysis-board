@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 11:55:24",
+  "updated_at": "2026-12-24 19:35:44",
   "source": "https://artificialanalysis.ai/leaderboards/models",
   "agents_source": "https://artificialanalysis.ai/agents/coding-agents",
   "methodology": {
@@ -2403,7 +2403,7 @@
     },
     {
       "model": "DeepSeek V4 Pro 0813 (high)",
-      "speed_tps": 87.9737703743641
+      "speed_tps": 87.9737703743642
     },
     {
       "model": "Gemini 4 Argon (medium)",
@@ -2447,7 +2447,7 @@
     },
     {
       "model": "Gemma 4 31B (non-reasoning)",
-      "speed_tps": 83.03049150527114
+      "speed_tps": 83.03049150527119
     },
     {
       "model": "Qwen3.5 9B",
@@ -2479,7 +2479,7 @@
     },
     {
       "model": "Granite 4.2 8B",
-      "speed_tps": 67.9516888679731
+      "speed_tps": 67.9516888679732
     },
     {
       "model": "Ministral 3 14B",
