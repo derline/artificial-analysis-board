@@ -618,43 +618,6 @@
       color: #0f172a;
     }
 
-    .pareto-bar {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.65rem 1rem;
-      padding: 0.75rem 0.85rem;
-      margin-bottom: 1rem;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 0.65rem;
-      font-size: 0.82rem;
-    }
-
-    .pareto-bar label { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; }
-    .pareto-bar select {
-      font: inherit;
-      color: #334155;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 0.4rem;
-      padding: 0.35rem 0.5rem;
-    }
-    .pareto-summary { flex-basis: 100%; color: var(--text-muted); line-height: 1.6; }
-    .pareto-badge {
-      display: inline-block;
-      margin-left: 0.35rem;
-      padding: 0.08rem 0.4rem;
-      border-radius: 4px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      white-space: nowrap;
-      color: #64748b;
-      background: #f1f5f9;
-    }
-    .pareto-badge.front { color: #166534; background: #dcfce7; }
-    .pareto-badge.missing { color: #92400e; background: #fef3c7; }
-
     /* 局部“排除”下拉多选框（分别用于编码 Agent 榜与 4 个指数组） */
     .exclude-bar {
       display: flex;
@@ -865,26 +828,6 @@
           <div class="exclude-menu" id="agent-exclude-menu" onclick="event.stopPropagation()"></div>
         </div>
         <div class="excluded-tags" id="agent-excluded-tags"></div>
-      </div>
-
-      <div class="pareto-bar">
-        <span class="filter-label">三维帕累托</span>
-        <label>比较范围
-          <select id="pareto-scope" onchange="renderAgentSection()">
-            <option value="global">全局（跨 Harness）</option>
-            <option value="harness">各 Harness 内</option>
-          </select>
-        </label>
-        <label>显示
-          <select id="pareto-filter" onchange="renderAgentSection()">
-            <option value="all">全部组合</option>
-            <option value="front">仅前沿</option>
-            <option value="dominated">仅被支配</option>
-            <option value="missing">仅数据缺失</option>
-          </select>
-        </label>
-        <div class="pareto-summary" id="pareto-summary" role="status" aria-live="polite"></div>
-        <div class="pareto-summary">综合分越高越好，耗时与成本越低越好；三项均不差且至少一项更优才构成支配。排除后重新计算；全局模式下 Harness 按钮仅切换展示，组内模式则各框架独立比较。缺失项不参与比较，按原始值判断。</div>
       </div>
 
       <table>
@@ -1440,46 +1383,11 @@
       return false;
     }
 
-    // Strict Pareto dominance: score maximized, time and cost minimized.
-    function hasCompleteAgentMetrics(item) {
-      return Number.isFinite(item.index_score) &&
-        Number.isFinite(item.avg_time_min) && item.avg_time_min >= 0 &&
-        Number.isFinite(item.cost_usd) && item.cost_usd >= 0;
-    }
-
-    function agentDominates(a, b) {
-      return hasCompleteAgentMetrics(a) && hasCompleteAgentMetrics(b) &&
-        a.index_score >= b.index_score &&
-        a.avg_time_min <= b.avg_time_min &&
-        a.cost_usd <= b.cost_usd &&
-        (a.index_score > b.index_score ||
-          a.avg_time_min < b.avg_time_min ||
-          a.cost_usd < b.cost_usd);
-    }
-
-    // Object identity preserves distinct combinations even when all metrics tie.
-    function classifyAgentPareto(agentList, scope) {
-      const complete = agentList.filter(hasCompleteAgentMetrics);
-      return new Map(agentList.map(item => [item,
-        !hasCompleteAgentMetrics(item) ? 'missing' :
-        complete.some(other =>
-          (scope !== 'harness' || other.agent_harness === item.agent_harness) &&
-          agentDominates(other, item)) ? 'dominated' : 'front'
-      ]));
-    }
-
-    function agentParetoMatches(item, statuses, filter) {
-      return filter === 'all' || statuses.get(item) === filter;
-    }
-
-    // 渲染 Harness 筛选栏按钮组（计数随显示条件变化，保留零匹配的框架按钮）
-    function renderHarnessFilterBar(agentList, statuses, filter) {
-      const counts = Object.create(null);
-      counts.ALL = 0;
+    // 渲染 Harness 筛选栏按钮组
+    function renderHarnessFilterBar(agentList) {
+      const counts = { ALL: agentList.length };
       agentList.forEach(item => {
-        const matches = Number(agentParetoMatches(item, statuses, filter));
-        counts.ALL += matches;
-        counts[item.agent_harness] = (counts[item.agent_harness] || 0) + matches;
+        counts[item.agent_harness] = (counts[item.agent_harness] || 0) + 1;
       });
 
       const availableHarnesses = [];
@@ -1521,10 +1429,22 @@
 
     function selectHarnessFilter(harness) {
       currentHarnessFilter = harness;
-      renderAgentSection();
+      const buttons = document.querySelectorAll('#harness-filter-buttons .harness-filter-btn');
+      buttons.forEach(btn => {
+        if (btn.getAttribute('data-harness') === harness) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      const filteredList = harness === 'ALL'
+        ? visibleCodingAgents
+        : visibleCodingAgents.filter(item => item.agent_harness === harness);
+      renderAgentLeaderboard('agent-leaderboard-body', filteredList);
     }
 
-    function renderAgentLeaderboard(containerId, agentList, statuses) {
+    function renderAgentLeaderboard(containerId, agentList) {
       const container = document.getElementById(containerId);
       container.innerHTML = '';
 
@@ -1540,9 +1460,8 @@
       }
 
       let rowsHtml = '';
-      let rankedCount = 0;
       agentList.forEach((item, index) => {
-        const rank = Number.isFinite(item.index_score) ? ++rankedCount : null;
+        const rank = index + 1;
         let rankClass = '';
         if (rank === 1) rankClass = 'top-rank-1';
         else if (rank === 2) rankClass = 'top-rank-2';
@@ -1553,16 +1472,14 @@
         const harnessClass = getHarnessClass(item.agent_harness);
 
         const indexScoreStr = Number.isFinite(item.index_score) ? item.index_score.toFixed(2) : '–';
-        const avgTimeStr = Number.isFinite(item.avg_time_min) && item.avg_time_min >= 0 ? `${item.avg_time_min.toFixed(2)} min` : '–';
-        const costStr = Number.isFinite(item.cost_usd) && item.cost_usd >= 0 ? `$${item.cost_usd.toFixed(2)}` : '–';
-        const status = statuses.get(item);
-        const statusLabel = { front: '前沿', dominated: '被支配', missing: '数据缺失' }[status];
+        const avgTimeStr = item.avg_time_min !== null && item.avg_time_min !== undefined ? `${item.avg_time_min.toFixed(1)} min` : '-';
+        const costStr = item.cost_usd !== null && item.cost_usd !== undefined ? `$${item.cost_usd.toFixed(2)}` : '-';
 
         rowsHtml += `
-          <tr data-pareto="${status}" style="background-color: ${index % 2 === 1 ? '#f8fafc' : '#ffffff'};">
-            <td style="text-align: center;"><span class="rank-num ${rankClass}">${rank === null ? '–' : '#' + rank}</span></td>
+          <tr style="background-color: ${index % 2 === 1 ? '#f8fafc' : '#ffffff'};">
+            <td style="text-align: center;"><span class="rank-num ${rankClass}">#${rank}</span></td>
             <td><span class="agent-harness-badge ${harnessClass}">${escapeHtml(item.agent_harness)}</span></td>
-            <td style="color: ${modelColor}; font-weight: 700;">${escapeHtml(item.model)}<span class="pareto-badge ${status}">${statusLabel}</span></td>
+            <td style="color: ${modelColor}; font-weight: 700;">${escapeHtml(item.model)}</td>
             <td style="font-weight: 800; color: #0f172a;">${indexScoreStr}</td>
             <td style="color: var(--text-muted); font-weight: 600;">${avgTimeStr}</td>
             <td style="color: var(--text-muted); font-weight: 600;">${costStr}</td>
@@ -1574,23 +1491,9 @@
 
     function renderAgentSection() {
       if (!rawDashboardData) return;
-      visibleCodingAgents = (rawDashboardData.coding_agent_leaderboard || []).filter(item => !isAgentExcluded(item));
-      const scope = document.getElementById('pareto-scope').value;
-      const filter = document.getElementById('pareto-filter').value;
-      const statuses = classifyAgentPareto(visibleCodingAgents, scope);
-      renderHarnessFilterBar(visibleCodingAgents, statuses, filter);
-
-      const candidates = currentHarnessFilter === 'ALL' ? visibleCodingAgents :
-        visibleCodingAgents.filter(item => item.agent_harness === currentHarnessFilter);
-      const counts = { front: 0, dominated: 0, missing: 0 };
-      candidates.forEach(item => counts[statuses.get(item)]++);
-      const displayed = candidates.filter(item => agentParetoMatches(item, statuses, filter));
-      const context = scope === 'global' ? '全局' :
-        currentHarnessFilter === 'ALL' ? '各 Harness 内' : currentHarnessFilter + ' 内';
-      document.getElementById('pareto-summary').textContent =
-        `${context}比较 · 当前候选 ${candidates.length}（完整 ${counts.front + counts.dominated}） · ` +
-        `前沿 ${counts.front} · 被支配 ${counts.dominated} · 缺失 ${counts.missing} · 显示 ${displayed.length}`;
-      renderAgentLeaderboard('agent-leaderboard-body', displayed, statuses);
+      visibleCodingAgents = (rawDashboardData.coding_agent_leaderboard || []).filter(item => Number.isFinite(item.index_score) && !isAgentExcluded(item));
+      renderHarnessFilterBar(visibleCodingAgents);
+      selectHarnessFilter(currentHarnessFilter);
     }
 
     function renderBarCard(containerId, list, valueKey, formatFn) {
