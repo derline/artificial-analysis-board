@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26 19:01:33",
+  "updated_at": "2026-12-27 10:38:39",
   "source": "https://artificialanalysis.ai/leaderboards/models",
   "agents_source": "https://artificialanalysis.ai/agents/coding-agents",
   "methodology": {
@@ -82,7 +82,7 @@
       "index_score": 58.8079094710547,
       "solve_rate": 58.8079094710547,
       "avg_time_min": 30.479308728413166,
-      "cost_usd": 6.864887618650215,
+      "cost_usd": 9.958996318481217,
       "brand": "gemini"
     },
     {
@@ -622,7 +622,7 @@
       "index_score": 36.8214624742044,
       "solve_rate": 36.8214624742044,
       "avg_time_min": 45.565265300857995,
-      "cost_usd": 0.5474760528192402,
+      "cost_usd": 0.8328085824849132,
       "brand": "cn"
     },
     {
@@ -739,7 +739,7 @@
       "index_score": 15.4770250896058,
       "solve_rate": 15.4770250896058,
       "avg_time_min": 40.450987337985495,
-      "cost_usd": 0.37187672512526615,
+      "cost_usd": 0.29118985194799446,
       "brand": "other"
     },
     {
@@ -748,7 +748,7 @@
       "index_score": 13.7695576735093,
       "solve_rate": 13.7695576735093,
       "avg_time_min": 3.862571766500133,
-      "cost_usd": 0.2235714534443355,
+      "cost_usd": 0.29902112200337105,
       "brand": "gemini"
     }
   ],
