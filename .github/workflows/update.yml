@@ -53,10 +53,18 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      - name: Stage Pages files
+        id: stage_pages
+        shell: bash
+        run: |
+          pages_dir="$(mktemp -d "$RUNNER_TEMP/pages-site.XXXXXXXX")"
+          cp -- .nojekyll index.html latest_data.json "$pages_dir/"
+          printf 'path=%s\n' "$pages_dir" >> "$GITHUB_OUTPUT"
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: ${{ steps.stage_pages.outputs.path }}
 
       - name: Deploy to GitHub Pages
         id: deployment
